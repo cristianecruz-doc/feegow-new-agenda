@@ -146,6 +146,12 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
   const [prepaid, setPrepaid] = React.useState(false);
   const [err, setErr] = React.useState({});
   const [extra, setExtra] = React.useState({}); // campos adicionais obrigatórios preenchidos aqui
+  // equipamento (Expansion): vem da coluna da visão de Equipamentos ou do equipamento padrão do procedimento
+  const edEquip = !!(window.__ed && window.__ed.equip);
+  const [equip, setEquip] = React.useState(ctx.equip || '');
+  const [showEquip, setShowEquip] = React.useState(!!ctx.equip);
+  const defEquipId = procIds.map(id => (PROCS[id] || {}).reqEquip).find(Boolean) || null;
+  React.useEffect(() => { if (edEquip && defEquipId && !equip) { setEquip(defEquipId); setShowEquip(true); } }, [defEquipId]);
   // regras vindas das Configurações da Agenda
   const ptRec = patient && patient.patientId ? patientById(patient.patientId) : null;
   // campos adicionais: aqui só os obrigatórios que o cadastro do paciente ainda não tem; os opcionais ficam em Mais opções
@@ -176,6 +182,7 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
   React.useEffect(() => { if (grade && grade.procs) setProcIds(ids => ids.filter(id => grade.procs.includes(id))); }, [time]);
   // mantém o placeholder no grid sincronizado com horário + duração em criação
   React.useEffect(() => { onDraft && onDraft({ time, dur: totalDur || gradeSlotAt(proId, ctx.date, time) || 30 }); }, [time, totalDur]);
+  const equipInUse = edEquip && equip ? equipBusy(equip, ctx.date, time, totalDur || 30) : null;
   const [wlSrc, setWlSrc] = React.useState(null); // entrada da lista de espera escolhida aqui
   const [recur, setRecur] = React.useState(null); // regra de recorrência (null = não se repete)
   const [wlOpen, setWlOpen] = React.useState(false); const wlBtnRef = React.useRef(null);
@@ -188,6 +195,8 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
     if (qSelRet && patient) { onMore({ ...ctx, patient, procIds, time }); return; }
     const e = {};
     if (!patient) e.patient = 'Selecione um paciente';
+    if (!proId) e.pro = 'Selecione o profissional';
+    if (equipInUse) e.equip = equipBusyText(equipInUse);
     if (telReq && !tel.trim()) e.tel = 'Celular é obrigatório para agendar';
     reqExtra.forEach(f => { if (!(extra[f] || '').toString().trim()) e['pac_' + f] = 'Obrigatório'; });
     if (!procIds.length) e.proc = 'Selecione ao menos um procedimento';
@@ -197,7 +206,7 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
     if (cardExpired && requireValidCard) e.conv = `Carteirinha vencida em ${ptRec.cardExp} — atualize o cadastro para agendar por convênio`;
     if (needPrepay && !prepaid) e.prepay = 'Confirme o pagamento antecipado para agendar';
     if (Object.keys(e).length) { setErr(e); return; }
-    onSave({ ...ctx, proId, patient, procIds, time, payPlano: pay === 'convenio', payConv: pay === 'convenio' ? conv : 'Particular', wlId: wlSrc && wlSrc.id, recur });
+    onSave({ ...ctx, proId, patient, procIds, time, equip: edEquip ? (equip || null) : null, payPlano: pay === 'convenio', payConv: pay === 'convenio' ? conv : 'Particular', wlId: wlSrc && wlSrc.id, recur });
   };
   return (
     <WPopover anchorRect={anchorRect} onClose={onClose} width={340}>
@@ -206,11 +215,14 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
         <WIconButton name="x" dim={28} onClick={onClose} />
       </div>
       <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, flex: 1, minHeight: 0, overflow: 'auto' }}>
-        {ctx.pickPro ? (
+        {ctx.fromEquip ? (
+          <WSelect label="Profissional" required value={proId} onChange={v => { setProId(v); setErr(s => ({ ...s, pro: undefined })); }} size="l" placeholder="Selecione o profissional" error={err.pro}
+            options={proOptions.map(id => { const p = PROS.find(x => x.id === id); return { value: id, label: `${p.name} · ${p.spec}` }; })} />
+        ) : ctx.pickPro ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ flex: 1 }}>
-              <WSelect value={proId} onChange={setProId} size="l"
-                options={proOptions.map(id => { const p = PROS.find(x => x.id === id); const free = !!gradeAt(id, ctx.date, time); return { value: id, label: `${p.name}${free ? '' : ' — sem grade neste horário'}` }; })} />
+              <WSelect value={proId} onChange={v => { setProId(v); setErr(s => ({ ...s, pro: undefined })); }} size="l" placeholder="Selecione o profissional" error={err.pro}
+                options={proOptions.map(id => { const p = PROS.find(x => x.id === id); const free = !!gradeAt(id, ctx.date, time); return { value: id, label: ctx.fromEquip ? `${p.name} · ${p.spec}` : `${p.name}${free ? '' : ' — sem grade neste horário'}` }; })} />
             </div>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: WT.fg2, whiteSpace: 'nowrap' }}><WIcon name="calendar" size={14} /> {fmtShortDate(ctx.date)}</span>
           </div>
@@ -282,6 +294,26 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
         <ProcMultiSelect label="Procedimentos" required value={procIds} onChange={setProcIds} error={err.proc}
           hint={grade && grade.procs ? 'limitado pela grade' : null} options={allowedProcs} />
         {qSelRet && <span style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: WT.fg2 }}><WIcon name="rotate-ccw" size={13} color={WT.accent} style={{ marginTop: 1 }} />Retorno precisa da consulta de origem. Continuar abre o formulário completo.</span>}
+        {edEquip && (ctx.fromEquip
+          ? <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <WLabel>Equipamento</WLabel>
+              <div data-equip-locked style={{ display: 'flex', alignItems: 'center', gap: 8, height: 44, padding: '0 12px', borderRadius: WT.rM, background: WT.inset, border: `1px solid ${equipInUse ? WT.borderDanger : WT.border}`, fontSize: 14, color: WT.fg }}>
+                <WIcon name="activity" size={15} color={WT.fg2} /><span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{(EQUIP.find(e => e.id === equip) || {}).name}</span>
+                <WIcon name="lock" size={13} color={WT.muted} title="Definido pela coluna do equipamento" />
+              </div>
+              {equipInUse && <span style={{ fontSize: 12, color: WT.danger }}>{equipBusyText(equipInUse)}</span>}
+            </div>
+          : (showEquip || equip)
+            ? <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <WSelect label="Equipamento" value={equip} onChange={v => { setEquip(v); setErr(s => ({ ...s, equip: undefined })); }} size="l" placeholder="Selecione o equipamento"
+                      options={[{ value: '', label: 'Nenhum' }, ...EQUIP.map(e => ({ value: e.id, label: e.name }))]} error={equipInUse ? equipBusyText(equipInUse) : undefined} />
+                  </div>
+                </div>
+                {!equipInUse && defEquipId && equip === defEquipId && <span style={{ fontSize: 12, color: WT.muted }}>Equipamento padrão do procedimento. Você pode trocar.</span>}
+              </div>
+            : <button type="button" onClick={() => setShowEquip(true)} style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 8, height: 32, padding: '0 8px', borderRadius: WT.rM, border: `1px dashed ${WT.borderHover}`, background: 'transparent', cursor: 'pointer', fontFamily: WT.font, fontSize: 14, fontWeight: WT.wEmph, color: WT.accent }}><WIcon name="plus" size={14} color={WT.accent} />Vincular equipamento</button>)}
         {needPrepay && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '8px 12px', borderRadius: WT.rM, background: '#fff6ba', border: `1px solid ${err.prepay ? WT.borderDanger : '#e2aa00'}` }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: WT.wHead, color: '#865200' }}>
@@ -432,7 +464,9 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
   React.useEffect(() => { onPatientChange && onPatientChange(form.patient); }, [form.patient]);
   const reqEquipId = form.procIds.map(id => (PROCS[id] || {}).reqEquip).find(Boolean) || null;
   const [showEquip, setShowEquip] = React.useState(!!init.equip);
-  React.useEffect(() => { if (reqEquipId && form.equip !== reqEquipId) upd({ equip: reqEquipId }); }, [reqEquipId]);
+  // equipamento padrão do procedimento: preenche só quando o campo está vazio; a recepção pode trocar
+  React.useEffect(() => { if (reqEquipId && !form.equip) upd({ equip: reqEquipId }); }, [reqEquipId]);
+  const equipInUse = (window.__ed && window.__ed.equip && form.equip) ? equipBusy(form.equip, form.date, form.time, totalDur || 30, form._editId) : null;
 
   // when procedures change, auto-recompute the particular value (sum of prices)
   const priceOf = ids => String(ids.reduce((s, id) => s + ((PROCS[id] || {}).price || 0), 0).toFixed(2));
@@ -478,6 +512,7 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
     if (!form.date) e.date = 'Obrigatório';
     if (!form.time) e.time = 'Obrigatório';
     if (!form.local) e.local = 'Obrigatório';
+    if (equipInUse) e.equip = equipBusyText(equipInUse);
     if (!form.plano && !form.valor && form.valor !== '0') e.valor = 'Informe o valor';
     if (form.plano && !form.convenio) e.convenio = 'Selecione o convênio';
     if (!form.plano && showTabela && reqTabela && !form.tabela) e.tabela = 'Selecione a tabela particular';
@@ -557,10 +592,9 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
           {init.editing && init.appt && init.appt.series && <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: WT.fg2, paddingLeft: 26 }}><WIcon name="repeat" size={14} color={WT.accent} />{rcLabel(init.appt.seriesRule)} · {init.scope === 'all' ? 'editando toda a série' : init.scope === 'following' ? 'editando esta e as seguintes' : 'editando só esta ocorrência'}</div>}
           {window.__ed && window.__ed.equip && ((showEquip || form.equip || reqEquipId)
             ? <IRow icon="wrench" title="Equipamento">
-                <WSelect value={form.equip} onChange={v => upd({ equip: v })} options={[{ value: '', label: 'Nenhum' }, ...EQUIP.map(e => ({ value: e.id, label: e.name }))]} placeholder="Vincular equipamento…" style={{ flex: 1, minWidth: 0 }} />
-                {reqEquipId
-                  ? <WIcon name="info" size={14} color={WT.accent} title="Equipamento exigido pelo procedimento selecionado" />
-                  : <WIconButton name="x" dim={28} title="Remover equipamento" onClick={() => { upd({ equip: '' }); setShowEquip(false); }} />}
+                <WSelect value={form.equip} onChange={v => upd({ equip: v })} options={[{ value: '', label: 'Nenhum' }, ...EQUIP.map(e => ({ value: e.id, label: e.name }))]} placeholder="Vincular equipamento…" error={equipInUse ? equipBusyText(equipInUse) : undefined} style={{ flex: 1, minWidth: 0 }} />
+                {reqEquipId && form.equip === reqEquipId && <WIcon name="info" size={14} color={WT.accent} title="Equipamento padrão do procedimento selecionado" />}
+                <WIconButton name="x" dim={28} title="Remover equipamento" onClick={() => { upd({ equip: '' }); setShowEquip(false); }} />
               </IRow>
             : <IRow icon="wrench" title="Equipamento"><button type="button" onClick={() => setShowEquip(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, height: 32, padding: '0 8px', borderRadius: WT.rM, border: `1px dashed ${WT.borderHover}`, background: 'transparent', cursor: 'pointer', fontFamily: WT.font, fontSize: 14, fontWeight: WT.wEmph, color: WT.accent }}><WIcon name="plus" size={14} color={WT.accent} />Adicionar equipamento</button></IRow>)}
         </Section>

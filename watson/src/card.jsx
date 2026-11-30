@@ -122,6 +122,13 @@ function AppointmentCard({ ev, top, height, leftPct, widthPct, gutter = 0, cardS
   const proBadge = showPro && pro ? (
     <WProfileAvatar src={pro.photo} size={17} icon="user-round" title={pro.name} />
   ) : null;
+  // visões por recurso (Equipamentos, Salas): o card mostra paciente E profissional sempre que couber
+  const proName = (max, full) => showPro && pro ? (
+    <span title={`Profissional · ${pro.name}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minWidth: 0, flex: '0 1 auto', maxWidth: max }}>
+      {proBadge}
+      <span style={{ fontSize: 12, fontWeight: WT.wEmph, color: WT.fg2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{full ? pro.name : (pro.short || pro.name)}</span>
+    </span>
+  ) : null;
   const cancelled = a.status === 'cancelado';
   const flags = apptFlags(a, pt);
   const ref = React.useRef(null);
@@ -172,9 +179,10 @@ function AppointmentCard({ ev, top, height, leftPct, widthPct, gutter = 0, cardS
       }}>
       {tiny ? (
         <div style={{ display: 'flex', alignItems: 'center', gap: 4, height: '100%', minWidth: 0 }}>
-          {conflict ? <WIcon name="warning-triangle" size={12} color={WT.danger} style={{ flex: 'none' }} /> : <><StatusSmartTag a={a} size="s"  />{proBadge}</>}
+          {conflict ? <WIcon name="warning-triangle" size={12} color={WT.danger} style={{ flex: 'none' }} /> : <StatusSmartTag a={a} size="s"  />}
           <span style={{ fontSize: 12, fontWeight: WT.wEmph, color: nameColor, flex: 'none', fontVariantNumeric: 'tabular-nums' }}>{fmtMin(start)}</span>
-          <span style={{ fontSize: 12, fontWeight: WT.wEmph, color: nameColor, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 'none', maxWidth: '48%', textDecoration: cancelled ? 'line-through' : 'none' }}>{pt.name}</span>
+          <span style={{ fontSize: 12, fontWeight: WT.wEmph, color: nameColor, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 'none', maxWidth: showPro ? '34%' : '48%', textDecoration: cancelled ? 'line-through' : 'none' }}>{pt.name}</span>
+          {proName('30%')}
           <span style={{ fontSize: 12, color: soft, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, minWidth: 0 }}>· {apptProcName(a)}{showConv ? ` · ${conv}` : ''}</span>
           {flags.map(f => <FlagPill key={f.key} icon={f.icon} label={f.label} color={f.color} compact />)}
         </div>
@@ -182,7 +190,6 @@ function AppointmentCard({ ev, top, height, leftPct, widthPct, gutter = 0, cardS
         <>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0, flex: 'none' }}>
             <StatusSmartTag a={a} size="s"  />
-            {proBadge}
             {conflict && <WIcon name="warning-triangle" size={12} color={WT.danger} style={{ flex: 'none' }} />}
             <span style={{ fontSize: 12, fontWeight: WT.wHead, color: nameColor, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, minWidth: 0, textDecoration: cancelled ? 'line-through' : 'none' }}>{pt.name}</span>
             {flags.map(f => <FlagPill key={f.key} icon={f.icon} label={f.label} color={f.color} compact />)}
@@ -190,6 +197,7 @@ function AppointmentCard({ ev, top, height, leftPct, widthPct, gutter = 0, cardS
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 'none' }}>
             <span style={{ fontSize: 12, color: soft, fontWeight: WT.wEmph, whiteSpace: 'nowrap', flex: 'none', fontVariantNumeric: 'tabular-nums' }}>{timeRange}</span>
+            {proName('46%')}
             <div style={{ minWidth: 0, flex: 1, display: 'flex' }}><ProcTag a={a} compact mono={soft} /></div>
           </div>
         </>
@@ -202,11 +210,11 @@ function AppointmentCard({ ev, top, height, leftPct, widthPct, gutter = 0, cardS
             {convTag}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0, flex: 'none' }}>
-            {proBadge}
             <span style={{ fontSize: 12, fontWeight: WT.wHead, color: nameColor, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, minWidth: 0, textDecoration: cancelled ? 'line-through' : 'none' }}>{pt.name}</span>
             {flags.map(f => <FlagPill key={f.key} icon={f.icon} label={f.label} color={f.color} compact={flags.length > 1} />)}
             {a.note && <WIcon name="sticky-note" size={11} color={soft} style={{ flex: 'none' }} />}
           </div>
+          {showPro && pro && height >= 92 && <div style={{ display: 'flex', minWidth: 0, flex: 'none' }}>{proName('100%', true)}</div>}
           {narrow ? (
             <>
               <div style={{ fontSize: 12, color: soft, fontWeight: WT.wEmph, whiteSpace: 'nowrap', flex: 'none', fontVariantNumeric: 'tabular-nums', overflow: 'hidden', textOverflow: 'ellipsis' }}>{timeRange}</div>
@@ -215,6 +223,7 @@ function AppointmentCard({ ev, top, height, leftPct, widthPct, gutter = 0, cardS
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 'none' }}>
               <span style={{ fontSize: 12, color: soft, fontWeight: WT.wEmph, whiteSpace: 'nowrap', flex: 'none', fontVariantNumeric: 'tabular-nums' }}>{timeRange}</span>
+              {height < 92 && proName('46%')}
               <div style={{ minWidth: 0, flex: 1, display: 'flex' }}><ProcTag a={a} compact mono={soft} /></div>
             </div>
           )}

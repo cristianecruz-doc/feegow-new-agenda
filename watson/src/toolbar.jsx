@@ -139,10 +139,10 @@ function Toolbar({ state, set, onNew, compact, cancelled = [], onOpenAppt }) {
     return { filters: nextFilters };
   });
   const clearFilter = key => set(s => ({ filters: { ...s.filters, [key]: key === 'pros' ? null : [] } }));
-  const clearAll = () => set({ filters: { pros: null, spec: [], conv: [], unit: [], room: [], proc: [] }, freeOnly: false });
+  const clearAll = () => set({ filters: { pros: null, spec: [], conv: [], unit: [], room: [], proc: [], equip: [] }, freeOnly: false });
   const arr = k => filters[k] || [];
   // seleção de agendas vive na barra lateral — não conta como filtro ativo
-  const activeCount = (state.agendasPlacement === 'sidebar' ? 0 : arr('pros').length) + arr('spec').length + arr('conv').length + arr('unit').length + arr('room').length + arr('proc').length + (freeOnly ? 1 : 0);
+  const activeCount = (state.agendasPlacement === 'sidebar' ? 0 : arr('pros').length) + arr('spec').length + arr('conv').length + arr('unit').length + arr('room').length + arr('proc').length + (ed.equip ? arr('equip').length : 0) + (freeOnly ? 1 : 0);
   // procedimentos ordenados por uso (clínicas reais têm +15k → mostra só top 10 até o usuário buscar)
   const PROC_USAGE = React.useMemo(() => { const c = {}; (window.ALL_APPTS || []).forEach(a => ((a.procs && a.procs.length) ? a.procs : (a.proc ? [a.proc] : [])).forEach(id => { c[id] = (c[id] || 0) + 1; })); return c; }, []);
   const procsByUse = React.useMemo(() => PROC_LIST.slice().sort((a, b) => (PROC_USAGE[b.id] || 0) - (PROC_USAGE[a.id] || 0)), [PROC_USAGE]);
@@ -156,9 +156,10 @@ function Toolbar({ state, set, onNew, compact, cancelled = [], onOpenAppt }) {
   const fConv = CONVENIOS.filter(matchq);
   const fUnits = UNITS.filter(matchq);
   const fRooms = rooms.filter(matchq);
+  const fEquip = ed.equip ? EQUIP.filter(e => matchq(e.name)) : [];
   // procedimentos: ordenados por uso; lista mostra 5, "Mostrar mais" até 10, o resto pela busca
   const fProcs = ql ? procsByUse.filter(p => matchq(p.name)) : procsByUse;
-  const noResults = ql && !fProOpts.length && !fSpecs.length && !fConv.length && !fUnits.length && !fRooms.length && !fProcs.length;
+  const noResults = ql && !fProOpts.length && !fSpecs.length && !fConv.length && !fUnits.length && !fRooms.length && !fEquip.length && !fProcs.length;
 
   return (
     <div style={{ flex: 'none', background: WT.raised, borderBottom: `1px solid ${WT.border}`, padding: '8px 16px', display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
@@ -250,7 +251,7 @@ function Toolbar({ state, set, onNew, compact, cancelled = [], onOpenAppt }) {
           <div style={{ padding: '8px 12px 8px', borderBottom: `1px solid ${WT.borderSub}` }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, height: 38, padding: '0 4px 0 8px', borderRadius: WT.rM, border: `1px solid ${WT.border}`, background: '#ffffff' }}>
               <WIcon name="search" size={16} />
-              <input autoFocus value={fq} onChange={e => setFq(e.target.value)} placeholder="Buscar profissional, especialidade, convênio, unidade, sala…"
+              <input autoFocus value={fq} onChange={e => setFq(e.target.value)} placeholder={ed.equip ? 'Buscar profissional, especialidade, convênio, sala, equipamento…' : 'Buscar profissional, especialidade, convênio, unidade, sala…'}
                 style={{ border: 'none', outline: 'none', font: `${WT.wBody} 14px ${WT.font}`, flex: 1, background: 'transparent', color: WT.fg, minWidth: 0 }} />
               {fq && <WIconButton name="x" dim={24} onClick={() => setFq('')} />}
             </div>
@@ -267,6 +268,7 @@ function Toolbar({ state, set, onNew, compact, cancelled = [], onOpenAppt }) {
             {fUnits.length > 0 && <><WDivider /><CheckList searching={!!ql} title="Unidade" options={fUnits} selected={arr('unit')} onToggle={v => toggleFilter('unit', v)} onClear={() => clearFilter('unit')} /></>}
             {fConv.length > 0 && ed.conv && <><WDivider /><CheckList searching={!!ql} title="Convênio" options={fConv} selected={arr('conv')} onToggle={v => toggleFilter('conv', v)} onClear={() => clearFilter('conv')} /></>}
             {fRooms.length > 0 && ed.rooms && <><WDivider /><CheckList searching={!!ql} title="Sala" options={fRooms} selected={arr('room')} onToggle={v => toggleFilter('room', v)} onClear={() => clearFilter('room')} /></>}
+            {fEquip.length > 0 && <><WDivider /><CheckList searching={!!ql} title="Equipamento" options={fEquip.map(e => ({ value: e.id, label: e.name }))} selected={arr('equip')} onToggle={v => toggleFilter('equip', v)} onClear={() => clearFilter('equip')} /></>}
             {fProcs.length > 0 && <><WDivider /><CheckList searching={!!ql} title={ql ? 'Procedimento' : 'Procedimento · mais usados'} cap={10} options={fProcs.map(p => ({ value: p.id, label: p.name }))} selected={arr('proc')} onToggle={v => toggleFilter('proc', v)} onClear={() => clearFilter('proc')} /></>}
           </div>
         </WPopover>

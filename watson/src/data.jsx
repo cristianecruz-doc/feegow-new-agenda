@@ -408,7 +408,43 @@ function _todayFlavor() {
   ];
 }
 
-const ALL_APPTS = _genMonthAppts().concat(_todayFlavor());
+// Dia de demonstração da visão de Equipamentos: durações diferentes (15 a 60 min) e profissionais
+// diferentes em cada aparelho, para mostrar os 3 layouts do card com paciente + profissional.
+function _equipDemo() {
+  const mk = (pro, pt, proc, start, conv, equip, dur) => {
+    const seed = _nseed('eq' + pro + start);
+    return A(pro, pt, proc, start, _statusFor(TODAY, _hm(start), dur, seed), conv, { date: TODAY, equip, dur });
+  };
+  return [
+    mk('p7',  'pt3',  'usg',    '09:00', 'Bradesco Saúde', 'e1', 30),
+    mk('p8',  'pt7',  'usg',    '09:45', 'SulAmérica',     'e1', 45),
+    mk('p7',  'pt12', 'usg',    '11:00', 'Particular',     'e1', 30),
+    mk('p8',  'pt9',  'usg',    '11:45', 'Amil',           'e1', 60),
+    mk('p8',  'pt15', 'usg',    '14:00', 'Particular',     'e1', 45),
+    mk('p12', 'pt2',  'ecg',    '10:15', 'Particular',     'e2', 30),
+    mk('p2',  'pt20', 'infil',  '09:30', 'Particular',     'e3', 30),
+    mk('p5',  'pt4',  'vacina', '10:30', 'Amil',           'e3', 15),
+    mk('p16', 'pt6',  'infil',  '11:00', 'Unimed',         'e3', 45),
+  ];
+}
+const _EQUIP_DEMO = _equipDemo();
+const _apptOverlap = (a, b) => a.date === b.date && _hm(a.start) < _hm(b.start) + b.dur && _hm(b.start) < _hm(a.start) + a.dur;
+// os exemplos de equipamento substituem os agendamentos de preenchimento do mesmo profissional no mesmo horário
+const ALL_APPTS = _genMonthAppts().filter(f => !_EQUIP_DEMO.some(e => e.pro === f.pro && _apptOverlap(f, e))).concat(_todayFlavor(), _EQUIP_DEMO);
+
+// Equipamento em uso: outro agendamento ativo usa o mesmo equipamento no mesmo horário (regra do legado:
+// "Este equipamento já está agendado para o profissional X nesta data entre as HH:MM e HH:MM").
+function equipBusy(equipId, date, time, dur, exceptId) {
+  if (!equipId || !time) return null;
+  const probe = { date, start: time, dur: dur || 30 };
+  return (window.__appts || ALL_APPTS).find(a => a.equip === equipId && a.id !== exceptId && !a.deleted
+    && !['cancelado', 'remarcado'].includes(a.status) && _apptOverlap(a, probe)) || null;
+}
+function equipBusyText(a) {
+  if (!a) return null;
+  const pro = PROS.find(p => p.id === a.pro);
+  return `Equipamento em uso${pro ? ' por ' + pro.name : ''}, das ${a.start} às ${fmtMin(_hm(a.start) + a.dur)}`;
+}
 
 // ---- Multi-procedure helpers ------------------------------------------------
 const apptProcIds = a => (a.procs && a.procs.length ? a.procs : [a.proc]);
@@ -615,7 +651,7 @@ function apptAuditLog(a) {
 
 Object.assign(window, {
   apptAuditLog,
-  TODAY, WEEK_START, PROS, specsOf, specLabel, proHasSpec, EQUIP, ROOMS, effectiveRoom, roomShort, GRADES, gradesFor, gradeAt, gradeSlotAt, gradeRoomAt, proRoomsOn, gradeAccepts, dayAcceptsCond, PROCS, PROC_LIST, CONVENIOS, UNITS, CHANNELS,
+  TODAY, WEEK_START, PROS, specsOf, specLabel, proHasSpec, EQUIP, ROOMS, effectiveRoom, roomShort, GRADES, gradesFor, gradeAt, gradeSlotAt, gradeRoomAt, proRoomsOn, gradeAccepts, dayAcceptsCond, PROCS, PROC_LIST, CONVENIOS, UNITS, CHANNELS, equipBusy, equipBusyText,
   PATIENTS, patientById, cpfOf, ALL_APPTS, SEED_BLOCKS, blockOnDate, blockCoversPro, recurLabel, blockEditable, DOW_ABBR, PATIENT_FIELDS, CLINIC_CONFIGS, PRIORITIES,
   apptProcIds, apptProcList, apptDurSum, apptPriceSum, apptProcLabel,
   NOTIF_CHANNELS, NOTIF_STATUS, apptNotifications, notifSummary, fmtNotifWhen,

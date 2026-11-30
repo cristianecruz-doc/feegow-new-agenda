@@ -56,9 +56,11 @@ function rangeGaps(ranges, startMin, endMin) {
 
 // filter appts by global filters (conv / spec / unidade / sala) + drop deleted
 function filterAppts(appts, filters) {
-  const specs = filters.spec || [], units = filters.unit || [], rooms = filters.room || [];
+  const specs = filters.spec || [], units = filters.unit || [], rooms = filters.room || [], equips = filters.equip || [];
   return appts.filter(a => {
     if (a.deleted) return false;
+    // equipamento filtra AGENDAMENTOS: ficam só os que usam um dos equipamentos marcados
+    if (equips.length && !equips.includes(a.equip)) return false;
     // convênio filtra AGENDAS (colunas dos médicos que atendem), não agendamentos —
     // mostra todos os agendamentos existentes nas agendas dos médicos elegíveis
     if (specs.length) { const pro = PROS.find(p => p.id === a.pro); if (!pro || !specs.some(s => proHasSpec(pro, s))) return false; }
@@ -744,7 +746,9 @@ function EquipmentView({ state, set, appts, blocks, drag, onSlotClick, onCardOpe
   const conf = getGridConf(state);
   const hf = state.freeOnly; // realce de horários livres só quando "Somente horários livres" estiver ativo
   const DEF = EQUIP.map(e => ({ kind: 'equip', id: e.id }));
-  const selected = (state.equipResources && state.equipResources.length) ? state.equipResources : DEF;
+  const fEq = state.filters.equip || [];
+  // o filtro Equipamento limita as colunas desta visão aos equipamentos marcados
+  const selected = ((state.equipResources && state.equipResources.length) ? state.equipResources : DEF).filter(r => !fEq.length || fEq.includes(r.id));
   const add = res => set(s => ({ equipResources: [...((s.equipResources && s.equipResources.length) ? s.equipResources : DEF), res] }));
   const remove = res => set(s => ({ equipResources: ((s.equipResources && s.equipResources.length) ? s.equipResources : DEF).filter(r => !(r.kind === res.kind && r.id === res.id)) }));
   const columns = selected.map(res => {

@@ -254,6 +254,8 @@ function App() {
       ctx.proId = pickFreePro(slot.date, ctx.time, ctx.proOptions);
       ctx.pickPro = true;
     }
+    // coluna de equipamento: o equipamento já vem definido e a recepção escolhe o profissional
+    if (slot.equip) { ctx.proId = ''; ctx.pickPro = true; ctx.proOptions = PROS.map(p => p.id); ctx.fromEquip = true; }
     setDraft({ colId, time: ctx.time, dur: gradeSlotAt(ctx.proId, slot.date, ctx.time) || 30 });
     if (BOOKING_FLOW === 'two-tier') setQuick({ ctx, rect });
     else openBooking(ctx);
