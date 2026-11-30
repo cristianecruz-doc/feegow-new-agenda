@@ -56,11 +56,9 @@ function rangeGaps(ranges, startMin, endMin) {
 
 // filter appts by global filters (conv / spec / unidade / sala) + drop deleted
 function filterAppts(appts, filters) {
-  const specs = filters.spec || [], units = filters.unit || [], rooms = filters.room || [], equips = filters.equip || [];
+  const specs = filters.spec || [], units = filters.unit || [], rooms = filters.room || [];
   return appts.filter(a => {
     if (a.deleted) return false;
-    // equipamento filtra AGENDAMENTOS: ficam só os que usam um dos equipamentos marcados
-    if (equips.length && !equips.includes(a.equip)) return false;
     // convênio filtra AGENDAS (colunas dos médicos que atendem), não agendamentos —
     // mostra todos os agendamentos existentes nas agendas dos médicos elegíveis
     if (specs.length) { const pro = PROS.find(p => p.id === a.pro); if (!pro || !specs.some(s => proHasSpec(pro, s))) return false; }
@@ -446,6 +444,20 @@ function colBookable(col, f, date) {
   return true;
 }
 
+// Equipamentos como agendas em Dia/Semana. Pelo FILTRO (viaFilter), marcar o primeiro equipamento deixa
+// só as agendas de equipamento na tela (guarda os profissionais que estavam marcados); desmarcar o último
+// devolve os profissionais. Pela lista "Agendas" da barra lateral, o equipamento só entra/sai da seleção.
+function equipAgendasPatch(s, nextIds, viaFilter) {
+  const ex = s.extraResources || [];
+  const cur = ex.filter(r => r.kind === 'equip').map(r => r.id);
+  const patch = { extraResources: [...ex.filter(r => r.kind !== 'equip'), ...nextIds.map(id => ({ kind: 'equip', id }))] };
+  if (viaFilter && !cur.length && nextIds.length) { patch.prosBeforeEquip = { v: s.filters.pros }; patch.filters = { ...s.filters, pros: [] }; }
+  if (cur.length && !nextIds.length && s.prosBeforeEquip) {
+    if ((s.filters.pros || []).length === 0 && s.filters.pros != null) patch.filters = { ...s.filters, pros: s.prosBeforeEquip.v };
+    patch.prosBeforeEquip = null;
+  }
+  return patch;
+}
 // shared agenda selection (Dia + Semana): profissionais (filters.pros) + extraResources
 function agendaSelection(state, set) {
   const allPros = PROS.map(p => p.id);
@@ -458,8 +470,21 @@ function agendaSelection(state, set) {
     : set(s => ({ extraResources: [...(s.extraResources || []), res] }));
   const remove = res => res.kind === 'pro'
     ? set(s => ({ filters: { ...s.filters, pros: (s.filters.pros == null ? allPros : s.filters.pros).filter(id => id !== res.id) } }))
-    : set(s => ({ extraResources: (s.extraResources || []).filter(r => !(r.kind === res.kind && r.id === res.id)) }));
+    : res.kind === 'equip'
+      ? set(s => equipAgendasPatch(s, (s.extraResources || []).filter(r => r.kind === 'equip' && r.id !== res.id).map(r => r.id), false))
+      : set(s => ({ extraResources: (s.extraResources || []).filter(r => !(r.kind === res.kind && r.id === res.id)) }));
   return { selected, add, remove, allPros, proIds, date: state.date };
+}
+
+// Visão de Equipamentos: mesma lista "Agendas" da barra lateral, só com equipamentos.
+// equipResources: null = todos os equipamentos (padrão); array (mesmo vazio) = seleção explícita.
+function equipSelection(state, set) {
+  const DEF = EQUIP.map(e => ({ kind: 'equip', id: e.id }));
+  const cur = s => (s.equipResources == null ? DEF : s.equipResources);
+  const selected = cur(state);
+  const add = res => set(s => ({ equipResources: [...cur(s).filter(r => r.id !== res.id), res] }));
+  const remove = res => set(s => ({ equipResources: cur(s).filter(r => !(r.kind === res.kind && r.id === res.id)) }));
+  return { selected, add, remove, date: state.date, only: ['equip'] };
 }
 
 // Dia = multi-resource view (profissionais + equipamentos + salas em colunas)
@@ -562,7 +587,7 @@ function ResourcePicker({ selected, onToggle, onClose, anchorRect, only, date })
   const showRooms = !only || only.includes('room');
   const searchPlaceholder = (only && only.length === 1 && only[0] === 'equip') ? 'Buscar equipamento…'
     : (only && only.length === 1 && only[0] === 'room') ? 'Buscar sala / consultório…'
-    : 'Buscar profissional, sala, especialidade, procedimento…';
+    : 'Buscar profissional, equipamento, sala, especialidade…';
   const [q, setQ] = React.useState('');
   const ql = q.trim().toLowerCase();
   // procedimentos que cada profissional oferece (pela grade) → permite buscar por procedimento
@@ -587,8 +612,14 @@ function ResourcePicker({ selected, onToggle, onClose, anchorRect, only, date })
   const toAdd = found.filter(r => !has(r.kind, r.id));
   const total = fPros.length + fEquip.length + fRooms.length;
 
-  const Group = ({ title, items, kind }) => {
-    if (items.length === 0) return null;
+  const [morePros, setMorePros] = React.useState(false);
+  const Group = ({ title, items: allItems, kind }) => {
+    if (allItems.length === 0) return null;
+    // profissionais: marcados primeiro + os 5 primeiros; o resto em "Mostrar mais" ou pela busca,
+    // para os grupos seguintes (Equipamentos, Salas) aparecerem sem rolar a lista inteira
+    const capped = kind === 'pro' && !ql && !morePros && allItems.length > 5;
+    const items = capped ? [...allItems.filter(it => has(kind, it.id)), ...allItems.filter(it => !has(kind, it.id))].slice(0, Math.max(5, allItems.filter(it => has(kind, it.id)).length)) : allItems;
+    const hidden = allItems.length - items.length;
     const allOn = items.every(it => has(kind, it.id));
     const toggleAll = () => items.forEach(it => { if (has(kind, it.id) === allOn) onToggle({ kind, id: it.id }); });
     return (
@@ -605,6 +636,7 @@ function ResourcePicker({ selected, onToggle, onClose, anchorRect, only, date })
           <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 14, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.short || it.name}</span><span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: WT.muted, minWidth: 0 }}><WIcon name={kind === 'pro' ? 'stethoscope' : 'tag'} size={10} color={WT.muted} style={{ flex: 'none' }} /><span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{subtitle}</span></span></span>
         </button>
       ); })}
+      {hidden > 0 && <button onClick={() => setMorePros(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, margin: '4px 12px', padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', fontFamily: WT.font, fontSize: 12, fontWeight: WT.wEmph, color: WT.accent }}><WIcon name="chevron-down" size={13} color={WT.accent} />Mostrar mais ({hidden})</button>}
     </div>
   );
   };
@@ -685,7 +717,7 @@ function ResourceBar({ selected, onAdd, onRemove, trailing, only, addLabel, date
 }
 
 // vertical agenda selector for the sidebar (mesma seleção do ResourceBar, layout empilhado)
-function AgendaSidebarPanel({ selected, onAdd, onRemove, date }) {
+function AgendaSidebarPanel({ selected, onAdd, onRemove, date, only }) {
   const [pick, setPick] = React.useState(null);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -705,7 +737,7 @@ function AgendaSidebarPanel({ selected, onAdd, onRemove, date }) {
       <button onClick={e => setPick(e.currentTarget.getBoundingClientRect())} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: 32, borderRadius: WT.rM, border: `1px dashed ${WT.borderHover}`, background: 'transparent', cursor: 'pointer', fontFamily: WT.font, fontSize: 14, fontWeight: WT.wEmph, color: WT.accent }}>
         <WIcon name="plus" size={14} color={WT.accent} /> Adicionar agenda
       </button>
-      {pick && <ResourcePicker selected={selected} anchorRect={pick} date={date} onClose={() => setPick(null)} onToggle={res => (selected.some(r => r.kind === res.kind && r.id === res.id) ? onRemove(res) : onAdd(res))} />}
+      {pick && <ResourcePicker selected={selected} anchorRect={pick} date={date} only={only} onClose={() => setPick(null)} onToggle={res => (selected.some(r => r.kind === res.kind && r.id === res.id) ? onRemove(res) : onAdd(res))} />}
     </div>
   );
 }
@@ -745,12 +777,8 @@ function MultipleView({ state, set, appts, blocks, drag, onSlotClick, onCardOpen
 function EquipmentView({ state, set, appts, blocks, drag, onSlotClick, onCardOpen, onBlockOpen, onBlockPick, draft }) {
   const conf = getGridConf(state);
   const hf = state.freeOnly; // realce de horários livres só quando "Somente horários livres" estiver ativo
-  const DEF = EQUIP.map(e => ({ kind: 'equip', id: e.id }));
-  const fEq = state.filters.equip || [];
-  // o filtro Equipamento limita as colunas desta visão aos equipamentos marcados
-  const selected = ((state.equipResources && state.equipResources.length) ? state.equipResources : DEF).filter(r => !fEq.length || fEq.includes(r.id));
-  const add = res => set(s => ({ equipResources: [...((s.equipResources && s.equipResources.length) ? s.equipResources : DEF), res] }));
-  const remove = res => set(s => ({ equipResources: ((s.equipResources && s.equipResources.length) ? s.equipResources : DEF).filter(r => !(r.kind === res.kind && r.id === res.id)) }));
+  // equipamentos são agendas: a seleção fica na lista "Agendas" da barra lateral, como a dos profissionais
+  const { selected, add, remove } = equipSelection(state, set);
   const columns = selected.map(res => {
     const e = EQUIP.find(x => x.id === res.id); if (!e) return null;
     const ca = appts.filter(a => a.date === state.date && a.equip === e.id);
@@ -759,10 +787,10 @@ function EquipmentView({ state, set, appts, blocks, drag, onSlotClick, onCardOpe
   }).filter(Boolean);
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <ResourceBar selected={selected} onAdd={add} onRemove={remove} only={['equip']} />
+      {state.agendasPlacement !== 'sidebar' && <ResourceBar selected={selected} onAdd={add} onRemove={remove} only={['equip']} />}
       <div style={{ flex: 1, minHeight: 0 }}>
         {columns.length === 0
-          ? <EmptyState icon="activity" title="Nenhum equipamento selecionado" hint="Use “Adicionar equipamento” para incluir aparelhos na visualização." />
+          ? <EmptyState icon="activity" title="Nenhum equipamento selecionado" hint="Use “Adicionar agenda” para incluir equipamentos na visualização." />
           : <ColumnGrid columns={columns} {...conf} cardStyle={state.cardStyle} freeOnly={hf} dateForToday={state.date === TODAY ? state.date : null}
               onSlotClick={onSlotClick} onCardOpen={onCardOpen} onBlockOpen={onBlockOpen} onBlockPick={onBlockPick} draft={draft} drag={drag} colMinWidth={240} />}
       </div>
@@ -952,4 +980,4 @@ function MonthView({ state, set, appts, blocks }) {
   );
 }
 
-Object.assign(window, { NotInProdBadge, FCSimple, NOW_MIN, filterAppts, visiblePros, occupancyOf, OccupancyRing, ColumnGrid, ColumnTrack, ColHeader, EmptyState, getGridConf, DayView, WeekView, MultipleView, EquipmentView, RoomView, ProgramacaoView, MonthView, ResourceBar, ResourcePicker, resourceMeta, agendaSelection, AgendaSidebarPanel });
+Object.assign(window, { NotInProdBadge, FCSimple, NOW_MIN, filterAppts, visiblePros, occupancyOf, OccupancyRing, ColumnGrid, ColumnTrack, ColHeader, EmptyState, getGridConf, DayView, WeekView, MultipleView, EquipmentView, equipSelection, equipAgendasPatch, RoomView, ProgramacaoView, MonthView, ResourceBar, ResourcePicker, resourceMeta, agendaSelection, AgendaSidebarPanel });

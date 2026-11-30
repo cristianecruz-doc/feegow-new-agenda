@@ -253,6 +253,9 @@ function App() {
       ctx.proOptions = candidates.length ? candidates : PROS.map(p => p.id);
       ctx.proId = pickFreePro(slot.date, ctx.time, ctx.proOptions);
       ctx.pickPro = true;
+      // semana só com UMA agenda de equipamento: o agendamento nasce nesse equipamento
+      const eqs = (agendaSelection(state, set).selected || []).filter(r => r.kind === 'equip');
+      if (!candidates.length && eqs.length === 1) { slot.equip = eqs[0].id; ctx.equip = eqs[0].id; }
     }
     // coluna de equipamento: o equipamento já vem definido e a recepção escolhe o profissional
     if (slot.equip) { ctx.proId = ''; ctx.pickPro = true; ctx.proOptions = PROS.map(p => p.id); ctx.fromEquip = true; }
@@ -518,10 +521,11 @@ function App() {
 
   const viewProps = { state, set, appts: filtered, blocks, drag: dragApi, onSlotClick, onCardOpen: (a, rect) => setCtxCard({ a, rect }), onBlockOpen: b => openBooking({ block: b, kind: 'bloqueio', date: b.date, time: b.start, proId: b.pro }), onBlockPick: bs => setBlockPick(bs), draft };
 
-  // Seletor de agendas na barra lateral (só nas views multi-recurso Dia/Semana)
+  // Seletor de agendas na barra lateral: Dia/Semana (profissionais + equipamentos) e Equipamentos (só equipamentos)
   const agendasInSidebar = app.agendasPlacement === 'sidebar';
-  const sidebarAgendaSel = (agendasInSidebar && (state.view === 'dia' || state.view === 'semana'))
-    ? agendaSelection(state, set) : null;
+  const sidebarAgendaSel = !agendasInSidebar ? null
+    : (state.view === 'dia' || state.view === 'semana') ? agendaSelection(state, set)
+    : state.view === 'equip' ? equipSelection(state, set) : null;
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: WT.bg }}>

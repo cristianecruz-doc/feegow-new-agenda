@@ -139,10 +139,11 @@ function Toolbar({ state, set, onNew, compact, cancelled = [], onOpenAppt }) {
     return { filters: nextFilters };
   });
   const clearFilter = key => set(s => ({ filters: { ...s.filters, [key]: key === 'pros' ? null : [] } }));
-  const clearAll = () => set({ filters: { pros: null, spec: [], conv: [], unit: [], room: [], proc: [], equip: [] }, freeOnly: false });
+  const clearAll = () => set(s => ({ filters: { pros: null, spec: [], conv: [], unit: [], room: [], proc: [] }, freeOnly: false, prosBeforeEquip: null,
+    ...(s.prosBeforeEquip ? { extraResources: (s.extraResources || []).filter(r => r.kind !== 'equip') } : null) }));
   const arr = k => filters[k] || [];
   // seleção de agendas vive na barra lateral — não conta como filtro ativo
-  const activeCount = (state.agendasPlacement === 'sidebar' ? 0 : arr('pros').length) + arr('spec').length + arr('conv').length + arr('unit').length + arr('room').length + arr('proc').length + (ed.equip ? arr('equip').length : 0) + (freeOnly ? 1 : 0);
+  const activeCount = (state.agendasPlacement === 'sidebar' ? 0 : arr('pros').length) + arr('spec').length + arr('conv').length + arr('unit').length + arr('room').length + arr('proc').length + ((ed.equip && view !== 'equip' && state.prosBeforeEquip) ? (state.extraResources || []).filter(r => r.kind === 'equip').length : 0) + (freeOnly ? 1 : 0);
   // procedimentos ordenados por uso (clínicas reais têm +15k → mostra só top 10 até o usuário buscar)
   const PROC_USAGE = React.useMemo(() => { const c = {}; (window.ALL_APPTS || []).forEach(a => ((a.procs && a.procs.length) ? a.procs : (a.proc ? [a.proc] : [])).forEach(id => { c[id] = (c[id] || 0) + 1; })); return c; }, []);
   const procsByUse = React.useMemo(() => PROC_LIST.slice().sort((a, b) => (PROC_USAGE[b.id] || 0) - (PROC_USAGE[a.id] || 0)), [PROC_USAGE]);
@@ -157,6 +158,14 @@ function Toolbar({ state, set, onNew, compact, cancelled = [], onOpenAppt }) {
   const fUnits = UNITS.filter(matchq);
   const fRooms = rooms.filter(matchq);
   const fEquip = ed.equip ? EQUIP.filter(e => matchq(e.name)) : [];
+  // Equipamento no filtro funciona como Profissionais: escolhe quais AGENDAS aparecem (a mesma lista da barra lateral).
+  // Em Dia/Semana, marcar um equipamento deixa só as agendas de equipamento na tela.
+  const equipSel = view === 'equip' ? equipSelection(state, set) : agendaSelection(state, set);
+  const equipOn = equipSel.selected.filter(r => r.kind === 'equip').map(r => r.id);
+  const setEquipOn = next => view === 'equip'
+    ? set({ equipResources: next.map(id => ({ kind: 'equip', id })) })
+    : set(s => equipAgendasPatch(s, next, true));
+  const toggleEquip = id => setEquipOn(equipOn.includes(id) ? equipOn.filter(x => x !== id) : [...equipOn, id]);
   // procedimentos: ordenados por uso; lista mostra 5, "Mostrar mais" até 10, o resto pela busca
   const fProcs = ql ? procsByUse.filter(p => matchq(p.name)) : procsByUse;
   const noResults = ql && !fProOpts.length && !fSpecs.length && !fConv.length && !fUnits.length && !fRooms.length && !fEquip.length && !fProcs.length;
@@ -268,7 +277,7 @@ function Toolbar({ state, set, onNew, compact, cancelled = [], onOpenAppt }) {
             {fUnits.length > 0 && <><WDivider /><CheckList searching={!!ql} title="Unidade" options={fUnits} selected={arr('unit')} onToggle={v => toggleFilter('unit', v)} onClear={() => clearFilter('unit')} /></>}
             {fConv.length > 0 && ed.conv && <><WDivider /><CheckList searching={!!ql} title="Convênio" options={fConv} selected={arr('conv')} onToggle={v => toggleFilter('conv', v)} onClear={() => clearFilter('conv')} /></>}
             {fRooms.length > 0 && ed.rooms && <><WDivider /><CheckList searching={!!ql} title="Sala" options={fRooms} selected={arr('room')} onToggle={v => toggleFilter('room', v)} onClear={() => clearFilter('room')} /></>}
-            {fEquip.length > 0 && <><WDivider /><CheckList searching={!!ql} title="Equipamento" options={fEquip.map(e => ({ value: e.id, label: e.name }))} selected={arr('equip')} onToggle={v => toggleFilter('equip', v)} onClear={() => clearFilter('equip')} /></>}
+            {fEquip.length > 0 && <><WDivider /><CheckList searching={!!ql} title="Equipamento" options={fEquip.map(e => ({ value: e.id, label: e.name }))} selected={equipOn} onToggle={toggleEquip} onClear={() => setEquipOn([])} /></>}
             {fProcs.length > 0 && <><WDivider /><CheckList searching={!!ql} title={ql ? 'Procedimento' : 'Procedimento · mais usados'} cap={10} options={fProcs.map(p => ({ value: p.id, label: p.name }))} selected={arr('proc')} onToggle={v => toggleFilter('proc', v)} onClear={() => clearFilter('proc')} /></>}
           </div>
         </WPopover>
