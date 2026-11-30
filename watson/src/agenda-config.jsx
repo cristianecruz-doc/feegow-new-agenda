@@ -108,15 +108,19 @@ const CAMPOS_BASE = ['Cel1', 'Email1']; // já fazem parte do formulário padrã
 const CAMPOS_CATALOGO = [
   { group: 'Identificação do paciente', keys: ['CPF', 'Nascimento', 'Sexo', 'NomeSocial', 'Documento', 'Profissao'] },
   { group: 'Contato', keys: ['Cel1', 'Tel1', 'Email1'] },
-  { group: 'Origem e indicação', keys: ['Origem', 'IndicadoPor', 'IndicadoPorSelecao'] },
-  { group: 'Atendimento', keys: ['Prioridade', 'Pendencias', 'Tabela'] },
+  // nesta primeira versão só entram dados do paciente; origem/indicação e atendimento chegam na versão Final
+  { group: 'Origem e indicação', final: true, keys: ['Origem', 'IndicadoPor', 'IndicadoPorSelecao'] },
+  { group: 'Atendimento', final: true, keys: ['Prioridade', 'Pendencias', 'Tabela'] },
 ];
 const CAMPOS_ORDEM = CAMPOS_CATALOGO.flatMap(g => g.keys);
+// grupos disponíveis na edição atual (MVP e Expansion: só dados do paciente)
+const camposGrupos = () => { const ed = window.__ed; return CAMPOS_CATALOGO.filter(g => !g.final || !ed || ed.final); };
+const camposOrdem = () => camposGrupos().flatMap(g => g.keys);
 const CAMPOS_HINT = {
   IndicadoPorSelecao: 'Profissional da clínica ou externo que pediu o atendimento. Fica salvo no agendamento.',
   Tabela: 'Aparece em Pagamento, só em agendamento particular.',
 };
-const camposSort = list => CAMPOS_ORDEM.filter(k => (list || []).includes(k));
+const camposSort = list => camposOrdem().filter(k => (list || []).includes(k));
 // obrigatório implica exibido; os campos do formulário padrão não entram na lista "exibir"
 function camposNorm(v) {
   const obrigar = camposSort((v || {}).obrigar);
@@ -141,9 +145,9 @@ function CfgCamposAdicionais({ value, onChange }) {
         <div style={{ display: 'grid', gridTemplateColumns: cols, alignItems: 'center', gap: 12, padding: '8px 16px', background: WT.inset, borderBottom: `1px solid ${WT.border}` }}>
           <span style={head}>Campo</span><span style={head}>Exibir</span><span style={head}>Obrigatório</span>
         </div>
-        {CAMPOS_CATALOGO.map(g => (
+        {camposGrupos().map(g => (
           <div key={g.group}>
-            <div style={{ padding: '8px 16px 4px', fontSize: 12, fontWeight: WT.wHead, color: WT.muted, borderTop: `1px solid ${WT.borderSub}` }}>{g.group}</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px 4px', fontSize: 12, fontWeight: WT.wHead, color: WT.muted, borderTop: `1px solid ${WT.borderSub}` }}>{g.group}{g.final && <WBadge type="info">Final</WBadge>}</div>
             {g.keys.map(k => {
               const base = CAMPOS_BASE.includes(k); const on = isShown(k); const req = c.obrigar.includes(k);
               return (
@@ -224,7 +228,7 @@ function cfgSettings() {
     {
       sec: 's2', key: 'CamposAdicionaisAgendamento', title: 'Campos adicionais do agendamento',
       desc: 'Escolha quais dados a recepção vê ao agendar, além do formulário padrão, e quais deles são obrigatórios. Sem um campo obrigatório preenchido, o agendamento não é salvo.',
-      keywords: CAMPOS_ORDEM.map(k => PATIENT_FIELDS[k]).join(' '),
+      keywords: camposOrdem().map(k => PATIENT_FIELDS[k]).join(' '),
       control: v => { const c = camposNorm(v); const n = camposShown(c).length; return <span style={{ fontSize: 12, color: WT.muted, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>{n} exibido{n === 1 ? '' : 's'} · {c.obrigar.length} obrigatório{c.obrigar.length === 1 ? '' : 's'}</span>; },
       extra: (cfg, setCfg) => <CfgCamposAdicionais value={cfg.CamposAdicionaisAgendamento} onChange={v => setCfg({ CamposAdicionaisAgendamento: v })} />,
     },
