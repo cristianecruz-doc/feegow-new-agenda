@@ -25,11 +25,12 @@ const CFG_DEFAULTS = {
   RetornoPadrao: RET_PADRAO_DEFAULT,
   RetornoRegras: RET_RULES_DEFAULT,
 };
-// Configurações que existem já no MVP / V0.1; Expansion soma a carteirinha de convênio; as demais só valem na Final
-const CFG_MVP = ['NaoExibirNaAgendaOsStatus', 'OcultarBotaoRetorno', 'CamposAdicionaisAgendamento', 'PermitirRemarcarSemGrade'];
+// Primeira versão da tela (MVP e Expansion): só ocultar status (remarcado/cancelado) e campos adicionais.
+// Todas as outras configurações chegam depois (versão Final).
+const CFG_MVP = ['NaoExibirNaAgendaOsStatus', 'CamposAdicionaisAgendamento'];
 // Comportamentos que deixaram de ser configuração e valem para todas as clínicas
 const CFG_FIXED = { CPFBuscaPaciente: true };
-const CFG_EXPANSION = [...CFG_MVP, 'validadeconveniovencido'];
+const CFG_EXPANSION = [...CFG_MVP];
 const cfgAllowed = key => { const ed = window.__ed; if (!ed || ed.final) return true; return (ed.id === 'expansion' ? CFG_EXPANSION : CFG_MVP).includes(key); };
 const CFG_LS = 'feegow.agendaCfg';
 
@@ -200,7 +201,7 @@ function cfgSettings() {
       preview: v => (v || []).length ? <CfgPreview><PrevCard color="#1b5ea9" label="Marcado" /><PrevCard ghost label={`${v.length} status oculto${v.length > 1 ? 's' : ''}`} /></CfgPreview> : null,
     },
     {
-      sec: 's4', key: 'OcultarBotaoRetorno', title: 'Usar controle de retorno',
+      sec: 's4', key: 'OcultarBotaoRetorno', final: true, title: 'Usar controle de retorno',
       desc: 'Ao escolher o paciente, a agenda avisa se ele está em período de retorno e sugere o retorno com o mesmo profissional. O cartão da consulta atendida ganha o botão Agendar retorno. Desligue se a clínica não trabalha com retornos.',
       control: (v, set) => <WToggle checked={!v} onChange={nv => set(!nv)} />,
       preview: v => <CfgPreview>
@@ -243,7 +244,7 @@ function cfgSettings() {
       control: (v, set) => <WToggle checked={!!v} onChange={set} />,
     },
     {
-      sec: 's3', key: 'PermitirRemarcarSemGrade', title: 'Permitir remarcar em dia sem agenda aberta',
+      sec: 's3', key: 'PermitirRemarcarSemGrade', final: true, title: 'Permitir remarcar em dia sem agenda aberta',
       desc: 'Ativado por padrão. Desative para impedir remarcações fora da grade do profissional.',
       warn: 'Ativado por padrão. Desative para impedir remarcações fora da grade do profissional.',
       control: (v, set) => <WToggle checked={!!v} onChange={set} />,
