@@ -143,6 +143,36 @@ const PROCS = {
 };
 const PROC_LIST = Object.values(PROCS);
 
+// ---- Tabelas particulares (só Feegow) ---------------------------------------
+// Como no legado (tabelaparticular + listas de preço em procedimentostabelas):
+// - a tabela escolhida no agendamento particular troca o valor de cada procedimento;
+// - procedimento sem valor na tabela usa o valor do cadastro (PROCS.price);
+// - a tabela pode ser limitada a unidades (units): fora delas não aparece no campo;
+// - a lista de preços pode ser limitada a profissionais (pros): a tabela aparece para todos,
+//   mas só troca o valor quando o agendamento é com um deles.
+// Fora do mock: vigência da lista por data, limite por especialidade e variações de preço.
+const TABELAS = [
+  { id: 'tb4', name: 'Campanha Zona Sul', prices: { clinico: 150, pedia: 170, vacina: 60 }, units: ['Unidade Zona Sul'] },
+  { id: 'tb2', name: 'Funcionários e familiares', prices: { derm: 125, orto: 140, cardio: 175, clinico: 100, pedia: 110, ecg: 60, usg: 90, mapa: 200, infil: 175, vacina: 45, tele: 75 } },
+  { id: 'tb3', name: 'Parceria Academia Vida', prices: { orto: 220, infil: 280 }, pros: ['p2'] },
+  { id: 'tb1', name: 'Social', prices: { derm: 180, orto: 200, cardio: 250, clinico: 140, pedia: 160, retcardio: 80, ecg: 90, usg: 130, tele: 110 } },
+];
+const tabelaById = id => TABELAS.find(t => t.id === id) || null;
+const tabelaName = id => (tabelaById(id) || {}).name || '';
+// tabelas que aparecem no campo: as da unidade do profissional do agendamento, em ordem alfabética
+function tabelasFor(proId) {
+  const pro = PROS.find(p => p.id === proId);
+  return TABELAS.filter(t => !t.units || !pro || t.units.includes(pro.unit));
+}
+const tabelaValid = (id, proId) => !id || tabelasFor(proId).some(t => t.id === id);
+// valor de um procedimento: o da tabela (quando a lista vale para o profissional), senão o do cadastro
+function procPrice(procId, tabId, proId) {
+  const t = tabelaById(tabId);
+  const applies = t && (!t.pros || !proId || t.pros.includes(proId)) && t.prices[procId] != null;
+  return applies ? t.prices[procId] : ((PROCS[procId] || {}).price || 0);
+}
+const procsPrice = (ids, tabId, proId) => (ids || []).reduce((s, id) => s + procPrice(id, tabId, proId), 0);
+
 // ---- Retorno (follow-up) — regras padrão (RETORNO-FOLLOW-UP-INVENTARIO-…-2026-11-18 §4) ----
 // Por procedimento de ORIGEM: on = oferece retorno · dias = DiasRetorno (0 = usa o padrão da clínica)
 // · ret = procedimento do tipo Retorno a agendar ('' = o padrão da clínica).
@@ -186,13 +216,13 @@ const PRIORITIES = {
 // noShows = faltas registradas (regra de pagamento antecipado)
 const PATIENTS = [
   { id: 'pt1',  name: 'Ana Beatriz Oliveira',   phone: '(11) 98472-1130', birth: '1989-03-12', conv: 'Unimed', cpf: '184.330.276-01' },
-  { id: 'pt2',  name: 'Carlos Eduardo Lima',    phone: '(11) 99641-8820', birth: '1976-11-02', conv: 'Particular' },
+  { id: 'pt2',  name: 'Carlos Eduardo Lima',    phone: '(11) 99641-8820', birth: '1976-11-02', conv: 'Particular', tabela: 'tb1' },
   { id: 'pt3',  name: 'Mariana Silva Costa',    phone: '(11) 98155-3074', birth: '1994-07-28', conv: 'Bradesco Saúde' },
   { id: 'pt4',  name: 'Larissa Gomes',          phone: '(11) 99022-6651', birth: '2001-01-19', conv: 'Amil', firstVisit: true },
   { id: 'pt5',  name: 'Pedro Henrique Souza',   phone: '(11) 98890-4417', birth: '1985-09-05', conv: 'Particular' },
   { id: 'pt6',  name: 'Helena Martins',         phone: '(11) 97441-2208', birth: '1968-05-23', conv: 'Unimed', priority: 'idoso' },
   { id: 'pt7',  name: 'Marcos Vinícius Rocha',  phone: '(11) 99513-7762', birth: '1991-12-14', conv: 'SulAmérica' },
-  { id: 'pt8',  name: 'Fernanda Dias',          phone: '(11) 98033-5519', birth: '1983-08-30', conv: 'Particular' },
+  { id: 'pt8',  name: 'Fernanda Dias',          phone: '(11) 98033-5519', birth: '1983-08-30', conv: 'Particular', tabela: 'tb2' },
   { id: 'pt9',  name: 'Rafael Almeida',         phone: '(11) 99720-1184', birth: '1979-02-08', conv: 'Amil' },
   { id: 'pt10', name: 'Thiago Barbosa',         phone: '(11) 98266-9043', birth: '1996-10-17', conv: 'Particular', firstVisit: true },
   { id: 'pt11', name: 'Gustavo Carvalho',       phone: '(11) 99388-7251', birth: '1972-04-26', conv: 'Unimed' },
@@ -227,11 +257,15 @@ const A = (pro, pt, proc, start, status, conv, opts = {}) => {
   const ids = Array.isArray(proc) ? proc : [proc];
   const procedure = PROCS[ids[0]];
   const sumDur = ids.reduce((s, id) => s + ((PROCS[id] || {}).dur || 0), 0);
-  const sumPrice = ids.reduce((s, id) => s + ((PROCS[id] || {}).price || 0), 0);
+  const convName = conv || (patientById(pt) || {}).conv || 'Particular';
+  // particular: o agendamento guarda a tabela (a da ficha do paciente, se ela vale para o profissional)
+  const ptTab = (patientById(pt) || {}).tabela || null;
+  const tabela = convName !== 'Particular' ? null : (opts.tabela !== undefined ? opts.tabela : (ptTab && tabelaValid(ptTab, pro) ? ptTab : null));
+  const sumPrice = procsPrice(ids, tabela, pro);
   return {
     id: 'a' + _id, pro, pt, proc: ids[0], procs: ids, start, status,
-    conv: conv || (patientById(pt) || {}).conv || 'Particular',
-    plano: (conv || (patientById(pt) || {}).conv || 'Particular') !== 'Particular',
+    conv: convName,
+    plano: convName !== 'Particular', tabela,
     date: opts.date || TODAY,
     dur: opts.dur || sumDur || procedure.dur,
     price: opts.price != null ? opts.price : sumPrice,
@@ -450,7 +484,7 @@ function equipBusyText(a) {
 const apptProcIds = a => (a.procs && a.procs.length ? a.procs : [a.proc]);
 const apptProcList = a => apptProcIds(a).map(id => PROCS[id]).filter(Boolean);
 const apptDurSum = a => apptProcIds(a).reduce((s, id) => s + ((PROCS[id] || {}).dur || 0), 0);
-const apptPriceSum = a => apptProcIds(a).reduce((s, id) => s + ((PROCS[id] || {}).price || 0), 0);
+const apptPriceSum = a => procsPrice(apptProcIds(a), a.plano ? null : a.tabela, a.pro);
 function apptProcLabel(a) {
   const list = apptProcList(a);
   if (list.length <= 1) return (list[0] || {}).name || '';
@@ -651,7 +685,7 @@ function apptAuditLog(a) {
 
 Object.assign(window, {
   apptAuditLog,
-  TODAY, WEEK_START, PROS, specsOf, specLabel, proHasSpec, EQUIP, ROOMS, effectiveRoom, roomShort, GRADES, gradesFor, gradeAt, gradeSlotAt, gradeRoomAt, proRoomsOn, gradeAccepts, dayAcceptsCond, PROCS, PROC_LIST, CONVENIOS, UNITS, CHANNELS, equipBusy, equipBusyText,
+  TODAY, WEEK_START, PROS, specsOf, specLabel, proHasSpec, EQUIP, ROOMS, effectiveRoom, roomShort, GRADES, gradesFor, gradeAt, gradeSlotAt, gradeRoomAt, proRoomsOn, gradeAccepts, dayAcceptsCond, PROCS, PROC_LIST, TABELAS, tabelaById, tabelaName, tabelasFor, tabelaValid, procPrice, procsPrice, CONVENIOS, UNITS, CHANNELS, equipBusy, equipBusyText,
   PATIENTS, patientById, cpfOf, ALL_APPTS, SEED_BLOCKS, blockOnDate, blockCoversPro, recurLabel, blockEditable, DOW_ABBR, PATIENT_FIELDS, CLINIC_CONFIGS, PRIORITIES,
   apptProcIds, apptProcList, apptDurSum, apptPriceSum, apptProcLabel,
   NOTIF_CHANNELS, NOTIF_STATUS, apptNotifications, notifSummary, fmtNotifWhen,

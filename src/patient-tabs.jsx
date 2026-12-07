@@ -20,7 +20,7 @@ function FichaTab({ patient, pending, perms, onFlash }) {
   const [tel, setTel] = React.useState(patient ? (patient.phone || '') : '');
   const [cel, setCel] = React.useState(patient ? (patient.phone || '') : '');
   const [email, setEmail] = React.useState(patient ? (patient.email || `${name.split(' ')[0].toLowerCase()}@email.com`) : '');
-  const [tabela, setTabela] = React.useState('Tabela Padrão');
+  const [tabela, setTabela] = React.useState((patient && tabelaName(patient.tabela)) || 'Sem tabela');
   const [extra, setExtra] = React.useState(() => ({
     cep: patient ? '13050-023' : '', endereco: patient ? 'Rua Abel Luís Ferreira' : '', numero: patient ? '777' : '', compl: patient ? 'Apto 204' : '',
     bairro: patient ? 'Jardim do Lago' : '', cidade: patient ? 'Campinas' : '', estado: patient ? 'SP' : '', pais: 'Brasil',
@@ -93,7 +93,7 @@ function FichaTab({ patient, pending, perms, onFlash }) {
           <Field label="Telefone" value={tel} onChange={setTel} icon="phone" />
           <Field label="Celular" value={cel} onChange={setCel} icon="smartphone" />
           <Field label="E-mail" value={email} onChange={setEmail} icon="mail" />
-          <Field label="Tabela particular" value={tabela} onChange={setTabela} options={['Tabela Padrão', 'Tabela Promocional', 'Tabela Convênio']} />
+          <Field label="Tabela particular" value={tabela} onChange={setTabela} options={['Sem tabela', ...TABELAS.map(t => t.name)]} />
         </fieldset>
         <div style={{ fontSize: 12, color: WT.muted, display: 'inline-flex', alignItems: 'center', gap: 4 }}><WIcon name="info" size={12} color={WT.accent} />Alterações de contato refletem no agendamento.</div>
       </div>

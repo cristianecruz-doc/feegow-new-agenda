@@ -506,7 +506,7 @@ function ContextCard({ a, onClose, anchorRect, onCheckin, onReschedule, onCancel
         {/* convênio · cobrança */}
         <Sec>
           {window.__ed && window.__ed.conv && <MetaRow icon="shield-check">{a.plano ? a.conv : 'Particular'}</MetaRow>}
-          {!(window.__ed && window.__ed.conv && a.plano) && <MetaRow icon="banknote">{a.price ? brl(a.price) : 'Sem cobrança'}</MetaRow>}
+          {!(window.__ed && window.__ed.conv && a.plano) && <MetaRow icon="banknote">{a.price ? brl(a.price) : 'Sem cobrança'}{!a.plano && a.tabela && tabelaName(a.tabela) ? <span data-card-tabela style={{ color: WT.fg2 }}> · Tabela {tabelaName(a.tabela)}</span> : null}</MetaRow>}
         </Sec>
 
         {/* notificações */}

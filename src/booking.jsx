@@ -7,14 +7,22 @@
 const CONTACT_FIELDS = ['Tel1', 'Cel1', 'Email1'];
 const SEXO_OPTS = ['Feminino', 'Masculino', 'Outro'];
 const ORIGEM_OPTS = ['Indicação', 'Google', 'Instagram', 'Convênio', 'Retorno', 'Passagem'];
-const TABELA_OPTS = ['Tabela Padrão', 'Tabela Promocional', 'Tabela Convênio'];
+// opções do campo Tabela particular: só as tabelas que valem para o profissional
+const tabelaOpts = (proId, required) => [...(required ? [] : [{ value: '', label: 'Sem tabela · valor do cadastro' }]), ...tabelasFor(proId).map(t => ({ value: t.id, label: t.name }))];
+// preço do procedimento na lista de busca: com tabela, o valor da tabela em destaque (o do cadastro fica na dica)
+function ProcPrice({ id, tabela, proId }) {
+  const base = (PROCS[id] || {}).price || 0; const v = procPrice(id, tabela, proId);
+  if (!v && !base) return null;
+  const changed = !!tabela && v !== base;
+  return <span data-proc-price={id} title={changed ? `Valor do cadastro: ${brl(base)}` : undefined} style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', ...(changed ? { color: WT.fg, fontWeight: WT.wEmph } : null) }}> · {brl(v)}</span>;
+}
 
 // ---- Multi-procedure picker (chips + add dropdown + running total) ----------
-function ProcMultiSelect({ value, onChange, options, error, label, required, hint, compact }) {
+function ProcMultiSelect({ value, onChange, options, error, label, required, hint, compact, tabela, proId, prices }) {
   const sel = value || [];
   const avail = options.filter(p => !sel.includes(p.id));
   const totalDur = sel.reduce((s, id) => s + ((PROCS[id] || {}).dur || 0), 0);
-  const totalPrice = sel.reduce((s, id) => s + ((PROCS[id] || {}).price || 0), 0);
+  const totalPrice = procsPrice(sel, tabela, proId);
   const [q, setQ] = React.useState('');
   const [open, setOpen] = React.useState(false);
   const matches = (q ? avail.filter(p => p.name.toLowerCase().includes(q.toLowerCase()) || (TYPES[p.type] || {}).label.toLowerCase().includes(q.toLowerCase())) : avail).slice(0, 8);
@@ -24,9 +32,9 @@ function ProcMultiSelect({ value, onChange, options, error, label, required, hin
       {sel.length > 0 && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {sel.map(id => { const p = PROCS[id]; if (!p) return null; const tc = TYPES[p.type]; return (
-            <span key={id} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 8px 4px 8px', borderRadius: 999, background: tc.bg || WT.inset, border: `1px solid ${WT.border}`, fontSize: 12, color: WT.fg }}>
+            <span key={id} data-proc-chip={id} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, maxWidth: '100%', padding: '4px 8px 4px 8px', borderRadius: 999, background: tc.bg || WT.inset, border: `1px solid ${WT.border}`, fontSize: 12, color: WT.fg }}>
               <span style={{ width: 7, height: 7, borderRadius: '50%', background: tc.fg, flex: 'none' }} />
-              {p.name}<span style={{ color: WT.muted }}>· {p.dur}min</span>
+              <span style={{ minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={p.name}>{p.name}</span><span style={{ flex: 'none', whiteSpace: 'nowrap', color: WT.muted }}>· {p.dur}min{prices && procPrice(id, tabela, proId) ? <span data-chip-price={id} style={{ color: WT.fg, fontVariantNumeric: 'tabular-nums' }}> · {brl(procPrice(id, tabela, proId))}</span> : null}</span>
               <button onClick={() => onChange(sel.filter(x => x !== id))} style={{ display: 'inline-flex', border: 'none', background: 'transparent', cursor: 'pointer', padding: 4, borderRadius: '50%', color: WT.muted }} onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}><WIcon name="x" size={13} /></button>
             </span>
           ); })}
@@ -44,11 +52,12 @@ function ProcMultiSelect({ value, onChange, options, error, label, required, hin
           {error && <span style={{ fontSize: 12, color: WT.danger }}>{error}</span>}
           {open && (
             <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 4, zIndex: 50, background: '#ffffff', border: `1px solid ${WT.border}`, borderRadius: WT.rM, boxShadow: WT.shPopout, overflow: 'hidden', maxHeight: 260, overflowY: 'auto' }}>
+              {tabela && matches.length > 0 && <div data-proc-tabela style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 8px', fontSize: 12, color: WT.fg2, background: WT.inset, borderBottom: `1px solid ${WT.borderSub}` }}><WIcon name="table" size={13} color={WT.fg2} />Valores da tabela {tabelaName(tabela)}</div>}
               {matches.length === 0 && <div style={{ padding: 12, fontSize: 14, color: WT.muted }}>Nenhum procedimento encontrado.</div>}
               {matches.map(p => { const tc = TYPES[p.type]; return (
                 <button key={p.id} onMouseDown={() => { onChange([...sel, p.id]); setQ(''); }} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '8px 8px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: WT.font }} onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
                   <span style={{ width: 8, height: 8, borderRadius: '50%', background: tc.fg, flex: 'none' }} />
-                  <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 14, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span><span style={{ display: 'block', fontSize: 12, color: WT.muted }}>{tc.label} · {p.dur} min{p.price ? ` · ${brl(p.price)}` : ''}</span></span>
+                  <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 14, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span><span style={{ display: 'block', fontSize: 12, color: WT.muted }}>{tc.label} · {p.dur} min<ProcPrice id={p.id} tabela={tabela} proId={proId} /></span></span>
                   <WIcon name="plus" size={15} color={WT.accent} />
                 </button>
               ); })}
@@ -157,7 +166,13 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
   // campos adicionais: aqui só os obrigatórios que o cadastro do paciente ainda não tem; os opcionais ficam em Mais opções
   const campos = camposCfg();
   const telReq = campos.obrigar.includes('Cel1');
-  const reqExtra = patient ? campos.obrigar.filter(f => f !== 'Cel1' && PATIENT_FIELDS[f] && !patientKnown(ptRec, f) && (f !== 'Tabela' || pay === 'particular')) : [];
+  const reqExtra = patient ? campos.obrigar.filter(f => f !== 'Cel1' && f !== 'Tabela' && PATIENT_FIELDS[f] && !patientKnown(ptRec, f)) : [];
+  // tabela particular (só Feegow): vem da ficha do paciente; aqui o campo só aparece quando é obrigatório
+  const tabOn = campos.exibir.includes('Tabela');
+  const tabReq = campos.obrigar.includes('Tabela');
+  const [tabela, setTabela] = React.useState(ctx.tabela || '');
+  const tab = tabOn && pay === 'particular' && tabelaValid(tabela, proId) ? tabela : '';
+  React.useEffect(() => { const t = tabOn && ptRec ? (ptRec.tabela || '') : ''; setTabela(t && tabelaValid(t, proId) ? t : ''); setErr(s => ({ ...s, tabela: undefined })); }, [patient && patient.patientId]);
   const cardExpired = !!(ptRec && ptRec.cardExp) && pay === 'convenio';
   const requireValidCard = cfgGet('validadeconveniovencido');
   const faltasTh = cfgGet('QuantidadeFaltasPagtoPrevio');
@@ -165,7 +180,7 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
   const needPrepay = faltasTh > 0 && noShows >= faltasTh;
   const askParentesco = cfgGet('ExibirParentescoPacienteAgendar');
   const totalDur = procIds.reduce((s, id) => s + ((PROCS[id] || {}).dur || 0), 0);
-  const totalPrice = procIds.reduce((s, id) => s + ((PROCS[id] || {}).price || 0), 0);
+  const totalPrice = procsPrice(procIds, tab, proId);
   const grade = gradeAt(proId, ctx.date, time);
   // procedimentos permitidos pela grade do médico nesse horário
   const allowedProcs = grade && grade.procs ? PROC_LIST.filter(p => grade.procs.includes(p.id)) : PROC_LIST;
@@ -192,13 +207,14 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
     return h.entries.filter(e => !g || !g.procs || g.procs.includes(e.proc));
   }, [ctx.proId, ctx.date, ctx.time]);
   const save = () => {
-    if (qSelRet && patient) { onMore({ ...ctx, patient, procIds, time }); return; }
+    if (qSelRet && patient) { onMore({ ...ctx, patient, procIds, time, tabela: pay === 'particular' ? tab : undefined }); return; }
     const e = {};
     if (!patient) e.patient = 'Selecione um paciente';
     if (!proId) e.pro = 'Selecione o profissional';
     if (equipInUse) e.equip = equipBusyText(equipInUse);
     if (telReq && !tel.trim()) e.tel = 'Celular é obrigatório para agendar';
     reqExtra.forEach(f => { if (!(extra[f] || '').toString().trim()) e['pac_' + f] = 'Obrigatório'; });
+    if (tabReq && pay === 'particular' && !tab) e.tabela = 'Selecione a tabela particular';
     if (!procIds.length) e.proc = 'Selecione ao menos um procedimento';
     if (pay === 'convenio' && !conv) e.conv = 'Selecione o convênio';
     if (pay === 'convenio' && conv && grade && grade.convenios && !grade.convenios.includes(conv)) e.conv = 'Convênio não atendido nesta grade';
@@ -206,7 +222,7 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
     if (cardExpired && requireValidCard) e.conv = `Carteirinha vencida em ${ptRec.cardExp} — atualize o cadastro para agendar por convênio`;
     if (needPrepay && !prepaid) e.prepay = 'Confirme o pagamento antecipado para agendar';
     if (Object.keys(e).length) { setErr(e); return; }
-    onSave({ ...ctx, proId, patient, procIds, time, equip: edEquip ? (equip || null) : null, payPlano: pay === 'convenio', payConv: pay === 'convenio' ? conv : 'Particular', wlId: wlSrc && wlSrc.id, recur });
+    onSave({ ...ctx, proId, patient, procIds, time, equip: edEquip ? (equip || null) : null, payPlano: pay === 'convenio', payConv: pay === 'convenio' ? conv : 'Particular', tabela: tab || null, wlId: wlSrc && wlSrc.id, recur });
   };
   return (
     <WPopover anchorRect={anchorRect} onClose={onClose} width={340}>
@@ -291,7 +307,11 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
           <PatientField key={f} name={f} size="l" required value={extra[f]} error={err['pac_' + f]}
             onChange={v => { setExtra(s => ({ ...s, [f]: v })); setErr(s => ({ ...s, ['pac_' + f]: undefined })); }} />
         ))}
-        <ProcMultiSelect label="Procedimentos" required value={procIds} onChange={setProcIds} error={err.proc}
+        {tabReq && pay === 'particular' && (
+          <WSelect label="Tabela particular" required value={tab} onChange={v => { setTabela(v); setErr(s => ({ ...s, tabela: undefined })); }} size="l" placeholder="Selecione a tabela"
+            options={tabelaOpts(proId, true)} error={err.tabela} />
+        )}
+        <ProcMultiSelect label="Procedimentos" required value={procIds} onChange={setProcIds} error={err.proc} tabela={tab} proId={proId} prices={pay === 'particular'}
           hint={grade && grade.procs ? 'limitado pela grade' : null} options={allowedProcs} />
         {qSelRet && <span style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: WT.fg2 }}><WIcon name="rotate-ccw" size={13} color={WT.accent} style={{ marginTop: 1 }} />Retorno precisa da consulta de origem. Continuar abre o formulário completo.</span>}
         {edEquip && (ctx.fromEquip
@@ -330,7 +350,7 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
         )}
         <div style={{ display: 'flex', gap: 12 }}>
           <WInput label="Horário" value={time} onChange={setTime} suffixIcon="clock" size="l" style={{ width: 110 }} />
-          {procIds.length > 0 && <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}><WLabel>Resumo</WLabel><div style={{ height: 44, display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: WT.fg2 }}><WBadge type="neutral"><span style={{ color: WT.fg2 }}>{totalDur} min</span></WBadge>{pay === 'particular' ? (totalPrice ? brl(totalPrice) : 'Sem cobrança') : <span style={{ color: WT.muted }}>Coberto pelo convênio</span>}</div></div>}
+          {procIds.length > 0 && <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}><WLabel>Resumo</WLabel><div style={{ height: 44, display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: WT.fg2 }}><WBadge type="neutral"><span style={{ color: WT.fg2 }}>{totalDur} min</span></WBadge>{pay === 'particular' ? <span data-quick-total>{totalPrice ? brl(totalPrice) : 'Sem cobrança'}{tab && !tabReq ? <span style={{ color: WT.muted }}> · Tabela {tabelaName(tab)}</span> : null}</span> : <span style={{ color: WT.muted }}>Coberto pelo convênio</span>}</div></div>}
         </div>
         {!window.__mvp && <RecurrenceSelect date={ctx.date || TODAY} value={recur} onChange={setRecur} />}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, ...((window.__ed && window.__ed.conv) ? null : { display: 'none' }) }}>
@@ -346,7 +366,7 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
         </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 12, borderTop: `1px solid ${WT.borderSub}`, background: WT.inset, flex: 'none' }}>
-        <WButton variant="plain" leadingIcon="settings-2" label="Mais opções" onClick={() => onMore({ ...ctx, patient, procIds, time })} />
+        <WButton variant="plain" leadingIcon="settings-2" label="Mais opções" onClick={() => onMore({ ...ctx, patient, procIds, time, tabela: pay === 'particular' ? tab : undefined })} />
         <span style={{ flex: 1 }} />
         <WButton variant="primary" leadingIcon={qSelRet ? 'arrow-right' : 'check'} label={qSelRet ? 'Continuar' : 'Salvar'} onClick={save} />
       </div>
@@ -361,7 +381,7 @@ function PatientField({ name, value, onChange, required, error, size }) {
   if (name === 'Nascimento') return <WInput label={label} required={required} type="date" value={value || ''} onChange={onChange} error={error} size={size} />;
   if (name === 'Sexo') return sel(SEXO_OPTS);
   if (name === 'Origem') return sel(ORIGEM_OPTS);
-  if (name === 'Tabela') return sel(TABELA_OPTS);
+  if (name === 'Tabela') return sel(TABELAS.map(t => t.name));
   if (name === 'Prioridade') return sel(Object.values(PRIORITIES).map(p => p.label));
   if (name === 'IndicadoPorSelecao') return sel(PROS.map(p => p.name));
   const ph = name === 'Email1' ? 'nome@email.com' : name === 'CPF' ? '000.000.000-00' : (name === 'Cel1' || name === 'Tel1') ? '(11) 90000-0000' : '';
@@ -451,7 +471,12 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
       plano: false, convenio: '', tabela: '', valor: '', canal: 'Telefone', notas: '', paciente: {}, equip: init.equip || '', recur: init.recur || null,
       retornoDe: init.retornoDe || (init.appt && init.appt.retornoDe) || null, retMotivo: (init.appt && init.appt.retMotivo) || '', _editId: init.appt ? init.appt.id : null,
     };
-    const sumPrice = f.procIds.reduce((s, id) => s + ((PROCS[id] || {}).price || 0), 0);
+    // tabela particular: a do agendamento (edição), a escolhida no agendamento rápido ou a da ficha do paciente
+    const a0 = init.appt || null;
+    const ptTab = f.patient && f.patient.patientId ? ((patientById(f.patient.patientId) || {}).tabela || '') : '';
+    f.tabela = a0 ? (a0.tabela || '') : (init.tabela != null ? init.tabela : (camposCfg().exibir.includes('Tabela') ? ptTab : ''));
+    if (!tabelaValid(f.tabela, f.proId)) f.tabela = '';
+    const sumPrice = a0 && a0.price != null ? a0.price : procsPrice(f.procIds, f.tabela, f.proId);
     f.valor = f.procIds.length ? String(sumPrice.toFixed(2)) : '';
     return f;
   });
@@ -468,9 +493,31 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
   React.useEffect(() => { if (reqEquipId && !form.equip) upd({ equip: reqEquipId }); }, [reqEquipId]);
   const equipInUse = (window.__ed && window.__ed.equip && form.equip) ? equipBusy(form.equip, form.date, form.time, totalDur || 30, form._editId) : null;
 
-  // when procedures change, auto-recompute the particular value (sum of prices)
-  const priceOf = ids => String(ids.reduce((s, id) => s + ((PROCS[id] || {}).price || 0), 0).toFixed(2));
+  // tabela particular em vigor: só em agendamento particular e com o campo exibido (ou quando o agendamento já tem tabela)
+  const camposTab = camposCfg();
+  const showTabela = camposTab.exibir.includes('Tabela') || (config.paciente.obrigar || []).includes('Tabela') || (config.paciente.exibir || []).includes('Tabela') || !!(init.appt && init.appt.tabela);
+  const reqTabela = camposTab.obrigar.includes('Tabela') || (config.paciente.obrigar || []).includes('Tabela');
+  const tab = !form.plano && showTabela ? form.tabela : '';
+  // o valor do agendamento é a soma dos procedimentos na tabela; recalcula quando mudam os procedimentos, a tabela ou o pagador
+  const priceOf = (ids, t = tab, pro = form.proId) => String(procsPrice(ids, t, pro).toFixed(2));
   const setProcs = ids => upd({ procIds: ids, valor: ids.length ? priceOf(ids) : form.valor });
+  // trocar a tabela troca o valor, mesmo que alguém tenha digitado outro
+  const setTabela = v => { upd({ tabela: v, _tabDropped: null, valor: form.procIds.length ? priceOf(form.procIds, v) : form.valor }); setErrors(s => ({ ...s, tabela: undefined })); };
+  // tabela limitada a outra unidade não acompanha a troca de profissional; a lista de preços pode valer só para alguns profissionais
+  const tabPatch = (proId, ids = form.procIds) => (form.tabela && !tabelaValid(form.tabela, proId))
+    ? { tabela: '', _tabDropped: tabelaName(form.tabela), valor: ids.length ? priceOf(ids, '', proId) : form.valor } : {};
+  const setPro = v => {
+    const drop = tabPatch(v); const t = 'tabela' in drop ? '' : tab;
+    const before = procsPrice(form.procIds, tab, form.proId); const after = procsPrice(form.procIds, t, v);
+    upd({ proId: v, local: PROS.find(p => p.id === v)?.room, ...(form.procIds.length && after !== before ? { valor: String(after.toFixed(2)) } : {}), ...drop });
+  };
+  const setPlano = plano => upd({ plano, valor: form.procIds.length ? priceOf(form.procIds, !plano && showTabela ? form.tabela : '') : form.valor });
+  // paciente escolhido: o campo vem com a tabela da ficha (vazio se o paciente não tem ou se ela não vale aqui)
+  const pickPatient = p => {
+    const rec = p && p.patientId ? patientById(p.patientId) : null;
+    const t = showTabela && rec && rec.tabela && tabelaValid(rec.tabela, form.proId) ? rec.tabela : '';
+    upd({ patient: p, retornoDe: null, retMotivo: '', tabela: t, _tabDropped: null, ...(t !== form.tabela && form.procIds.length && !form.plano ? { valor: priceOf(form.procIds, t) } : {}) });
+  };
 
   // ---- retorno: origens do paciente na data escolhida ----
   const retOn = retEnabled();
@@ -479,9 +526,9 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
   const selRet = retOn && form.procIds.some(isRetProc);
   const roomOf = proId => (PROS.find(p => p.id === proId) || {}).room;
   // "Agendar retorno com Dr(a). X": mesmo profissional, procedimento de retorno da origem, origem ligada
-  const pickRet = i => { upd({ retornoDe: i.o.id, retMotivo: '', proId: i.o.pro, local: roomOf(i.o.pro), procIds: [i.retProc], valor: priceOf([i.retProc]) }); setErrors(s => ({ ...s, retorno: undefined, procIds: undefined })); };
+  const pickRet = i => { upd({ retornoDe: i.o.id, retMotivo: '', proId: i.o.pro, local: roomOf(i.o.pro), procIds: [i.retProc], valor: priceOf([i.retProc], tab, i.o.pro), ...tabPatch(i.o.pro, [i.retProc]) }); setErrors(s => ({ ...s, retorno: undefined, procIds: undefined })); };
   // período encerrado / falta no retorno: sugere consulta normal do procedimento de origem com o mesmo profissional
-  const pickConsult = i => upd({ retornoDe: null, retMotivo: '', proId: i.o.pro, local: roomOf(i.o.pro), procIds: [i.o.proc], valor: priceOf([i.o.proc]) });
+  const pickConsult = i => upd({ retornoDe: null, retMotivo: '', proId: i.o.pro, local: roomOf(i.o.pro), procIds: [i.o.proc], valor: priceOf([i.o.proc], tab, i.o.pro), ...tabPatch(i.o.pro, [i.o.proc]) });
 
   // assemble configurable patient fields to render
   const pacObrig = (config.paciente.obrigar || []);
@@ -494,8 +541,6 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
   const allFields = Array.from(new Set([...pacObrig, ...pacExib, ...agObrig, ...agExib])).filter(f => PATIENT_FIELDS[f] && f !== 'Tabela');
   const patientFieldsToRender = [...CAMPOS_ORDEM.filter(f => allFields.includes(f)), ...allFields.filter(f => !CAMPOS_ORDEM.includes(f))];
   const requiredSet = new Set([...pacObrig, ...agObrig]);
-  const showTabela = requiredSet.has('Tabela') || pacExib.includes('Tabela') || agExib.includes('Tabela');
-  const reqTabela = requiredSet.has('Tabela');
 
   // prefill known data for existing patient so required fields are satisfied
   React.useEffect(() => {
@@ -563,7 +608,7 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
         {init.linkedFrom && <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: WT.fg2 }}><WIcon name="link" size={14} color={WT.accent} />Vinculado ao agendamento de {dateUtil.fmtShortDate(init.linkedFrom.date)} às {init.linkedFrom.start}</div>}
         <fieldset disabled={!!init.readOnly} style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16, opacity: init.readOnly ? 0.7 : 1 }}>
         <Section icon="user-round" title="Paciente">
-          <IRow icon="user-round" title="Paciente"><div style={{ flex: 1, minWidth: 0 }}><PatientAutocomplete compact locked={!!init.editing} value={form.patient} onSelect={p => upd({ patient: p, retornoDe: null, retMotivo: '' })} onNew={name => upd({ patient: { patientName: name, isNew: true }, retornoDe: null, retMotivo: '' })} error={errors.patient} /></div></IRow>
+          <IRow icon="user-round" title="Paciente"><div style={{ flex: 1, minWidth: 0 }}><PatientAutocomplete compact locked={!!init.editing} value={form.patient} onSelect={pickPatient} onNew={name => pickPatient({ patientName: name, isNew: true })} error={errors.patient} /></div></IRow>
           {!init.editing && origins.length > 0 && <div style={{ paddingLeft: 26 }}><RetornoBanner origins={origins} selectedId={form.retornoDe} onPick={pickRet} onConsult={pickConsult} /></div>}
           {form.patient && form.patient.isNew && (
             <div style={{ fontSize: 12, color: WT.fg2, display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 26 }}><WIcon name="info" size={13} color={WT.accent} />Novo cadastro — preencha os dados exigidos pela clínica.</div>
@@ -577,7 +622,7 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
         </Section>
 
         <Section icon="clipboard-list" title="Detalhes da visita">
-          <IRow icon="id-card" title="Profissional"><WSelect value={form.proId} onChange={v => upd({ proId: v, local: PROS.find(p => p.id === v)?.room })} options={PROS.map(p => ({ value: p.id, label: `${p.name} · ${p.spec}` }))} placeholder="" style={{ flex: 1, minWidth: 0 }} /></IRow>
+          <IRow icon="id-card" title="Profissional"><WSelect value={form.proId} onChange={setPro} options={PROS.map(p => ({ value: p.id, label: `${p.name} · ${p.spec}` }))} placeholder="" style={{ flex: 1, minWidth: 0 }} /></IRow>
           <IRow icon="calendar" title="Data e horário">
             <WInput type="date" value={form.date} onChange={v => upd({ date: v })} error={errors.date} style={{ flex: 1.4, minWidth: 0 }} />
             <WInput value={form.time} onChange={v => upd({ time: v })} suffixIcon="clock" error={errors.time} style={{ flex: 1, minWidth: 0 }} />
@@ -585,7 +630,7 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
           {window.__mvp
             ? <IRow icon="door-open" title="Local / sala (definido pela grade)"><span style={{ flex: 1, minWidth: 0, fontSize: 14, color: WT.fg2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{form.local || '—'}</span></IRow>
             : <IRow icon="door-open" title="Local / sala"><WSelect value={form.local} onChange={v => upd({ local: v })} options={ROOMS.map(r => r.name)} error={errors.local} placeholder="" style={{ flex: 1, minWidth: 0 }} /></IRow>}
-          <IRow icon="stethoscope" title="Procedimentos"><div style={{ flex: 1, minWidth: 0 }}><ProcMultiSelect compact required value={form.procIds} onChange={setProcs} error={errors.procIds} options={PROC_LIST} /></div></IRow>
+          <IRow icon="stethoscope" title="Procedimentos"><div style={{ flex: 1, minWidth: 0 }}><ProcMultiSelect compact required value={form.procIds} onChange={setProcs} error={errors.procIds} options={PROC_LIST} tabela={tab} proId={form.proId} prices={!form.plano} /></div></IRow>
           {form.procIds.length > 0 && <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 26 }}><WIcon name="clock" size={12} color={WT.muted} /><span style={{ fontSize: 12, color: WT.muted }}>Duração total {totalDur} min · cor pelo 1º procedimento</span></div>}
           {selRet && <RetornoOrigemField form={form} upd={patch => { upd(patch); setErrors(s => ({ ...s, retorno: undefined })); }} origins={origins} error={errors.retorno} />}
           {!window.__mvp && !init.editing && <IRow icon="repeat" title="Repetição"><RecurrenceSelect bare date={form.date} value={form.recur} onChange={v => upd({ recur: v })} /></IRow>}
@@ -600,11 +645,17 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
         </Section>
 
         <Section icon="banknote" title="Pagamento">
-          {edConv && <WSegmented value={form.plano ? 'convenio' : 'particular'} onChange={v => upd({ plano: v === 'convenio' })} options={[{ value: 'convenio', label: 'Convênio' }, { value: 'particular', label: 'Particular' }]} />}
+          {edConv && <WSegmented value={form.plano ? 'convenio' : 'particular'} onChange={v => setPlano(v === 'convenio')} options={[{ value: 'convenio', label: 'Convênio' }, { value: 'particular', label: 'Particular' }]} />}
           {edConv && form.plano && <IRow icon="shield-check" title="Convênio"><WSelect value={form.convenio} onChange={v => upd({ convenio: v })} options={CONVENIOS.filter(c => c !== 'Particular')} error={errors.convenio} placeholder="Convênio" style={{ flex: 1, minWidth: 0 }} /></IRow>}
           {edConv && form.plano && <IRow icon="id-card" title="Carteirinha"><WInput value={form.paciente.Matricula1 || ''} onChange={v => updPac('Matricula1', v)} placeholder="Matrícula / carteirinha" error={errors.pac_Matricula1} style={{ flex: 1, minWidth: 0 }} /></IRow>}
-          {(!edConv || !form.plano) && showTabela && <IRow icon="table" title="Tabela particular"><WSelect value={form.tabela} onChange={v => upd({ tabela: v })} options={TABELA_OPTS} error={errors.tabela} placeholder="Tabela particular" style={{ flex: 1, minWidth: 0 }} /></IRow>}
+          {!form.plano && showTabela && <IRow icon="table" title="Tabela particular"><WSelect value={form.tabela} onChange={setTabela} options={tabelaOpts(form.proId, reqTabela)} error={errors.tabela} placeholder="Selecione a tabela particular" style={{ flex: 1, minWidth: 0 }} /></IRow>}
+          {!form.plano && showTabela && form._tabDropped && !form.tabela && <div data-tab-dropped style={{ display: 'flex', alignItems: 'flex-start', gap: 8, paddingLeft: 26, fontSize: 12, color: WT.fg2 }}><WIcon name="info" size={13} color={WT.accent} style={{ marginTop: 2, flex: 'none' }} /><span>A tabela {form._tabDropped} não vale para a unidade deste profissional. O valor voltou para o do cadastro.</span></div>}
           {(!edConv || !form.plano) && <IRow icon="banknote" title="Valor"><WInput value={form.valor} onChange={v => upd({ valor: v })} placeholder="Valor (R$)" error={errors.valor} style={{ flex: 1, minWidth: 0 }} /></IRow>}
+          {!form.plano && tab && form.procIds.length > 0 && (() => { const pt = procsPrice(form.procIds, tab, form.proId); const pb = procsPrice(form.procIds, ''); const typed = Number(String(form.valor).replace(',', '.')); return (
+            <div data-tab-hint style={{ paddingLeft: 26, fontSize: 12, color: WT.fg2 }}>
+              {pt === pb ? `A tabela ${tabelaName(tab)} não muda o valor ${form.procIds.length > 1 ? 'destes procedimentos' : 'deste procedimento'} com este profissional.` : (typed === pt ? `Valor da tabela ${tabelaName(tab)}.` : `Valor digitado. Pela tabela ${tabelaName(tab)}: ${brl(pt)}.`) + ` Sem tabela: ${brl(pb)}.`}
+            </div>
+          ); })()}
         </Section>
 
         <Section icon="git-branch" title="Origem e observações">

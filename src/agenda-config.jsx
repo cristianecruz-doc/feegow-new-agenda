@@ -111,7 +111,9 @@ const CAMPOS_CATALOGO = [
   { group: 'Contato', keys: ['Cel1', 'Tel1', 'Email1'] },
   // nesta primeira versão só entram dados do paciente; origem/indicação e atendimento chegam na versão Final
   { group: 'Origem e indicação', final: true, keys: ['Origem', 'IndicadoPor', 'IndicadoPorSelecao'] },
-  { group: 'Atendimento', final: true, keys: ['Prioridade', 'Pendencias', 'Tabela'] },
+  { group: 'Atendimento', final: true, keys: ['Prioridade', 'Pendencias'] },
+  // só Feegow: a tabela particular troca o valor dos procedimentos; disponível em todas as edições
+  { group: 'Tabela de preço', feegow: true, keys: ['Tabela'] },
 ];
 const CAMPOS_ORDEM = CAMPOS_CATALOGO.flatMap(g => g.keys);
 // grupos disponíveis na edição atual (MVP e Expansion: só dados do paciente)
@@ -119,7 +121,7 @@ const camposGrupos = () => { const ed = window.__ed; return CAMPOS_CATALOGO.filt
 const camposOrdem = () => camposGrupos().flatMap(g => g.keys);
 const CAMPOS_HINT = {
   IndicadoPorSelecao: 'Profissional da clínica ou externo que pediu o atendimento. Fica salvo no agendamento.',
-  Tabela: 'Aparece em Pagamento, só em agendamento particular.',
+  Tabela: 'Só em agendamento particular. Troca o valor dos procedimentos pelo valor da tabela. No agendamento rápido aparece quando é obrigatória.',
 };
 const camposSort = list => camposOrdem().filter(k => (list || []).includes(k));
 // obrigatório implica exibido; os campos do formulário padrão não entram na lista "exibir"
@@ -148,7 +150,7 @@ function CfgCamposAdicionais({ value, onChange }) {
         </div>
         {camposGrupos().map(g => (
           <div key={g.group}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px 4px', fontSize: 12, fontWeight: WT.wHead, color: WT.muted, borderTop: `1px solid ${WT.borderSub}` }}>{g.group}{g.final && <WBadge type="info">Final</WBadge>}</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px 4px', fontSize: 12, fontWeight: WT.wHead, color: WT.muted, borderTop: `1px solid ${WT.borderSub}` }}>{g.group}{g.final && <WBadge type="info">Final</WBadge>}{g.feegow && <WBadge type="neutral">Só Feegow</WBadge>}</div>
             {g.keys.map(k => {
               const base = CAMPOS_BASE.includes(k); const on = isShown(k); const req = c.obrigar.includes(k);
               return (

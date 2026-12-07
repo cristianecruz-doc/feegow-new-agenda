@@ -153,16 +153,21 @@ function App() {
   }
 
   // ---- create / update -----------------------------------------------------
-  function commitNew({ patient, procId, procIds, time, proId, date, equip, room, form, fitIn, payPlano, payConv, series, seriesRule, seriesSeq }) {
+  // valor do formulário (aceita vírgula); sem número válido, cai na soma dos procedimentos
+  const formPrice = (form, fallback) => { const n = Number(String(form.valor == null ? '' : form.valor).replace(',', '.')); return form.valor !== '' && isFinite(n) ? n : fallback; };
+  function commitNew({ patient, procId, procIds, time, proId, date, equip, room, form, fitIn, payPlano, payConv, tabela, series, seriesRule, seriesSeq }) {
     const ids = (procIds && procIds.length) ? procIds : (procId ? [procId] : []);
     const proc = PROCS[ids[0]];
     const sumDur = ids.reduce((s, id) => s + ((PROCS[id] || {}).dur || 0), 0);
-    const sumPrice = ids.reduce((s, id) => s + ((PROCS[id] || {}).price || 0), 0);
     const pt = patient && patient.patientId ? patient.patientId : (patient ? patient.patientName : 'novo');
+    const isPlano = form ? !!form.plano : (payPlano != null ? payPlano : false);
+    // tabela particular: só em agendamento particular; o valor segue a tabela
+    const tab = isPlano ? null : ((form ? form.tabela : tabela) || null);
+    const sumPrice = form && !isPlano ? formPrice(form, procsPrice(ids, tab, proId)) : procsPrice(ids, tab, proId);
     const na = {
       id: uid(), pro: proId || PROS[0].id, pt, proc: ids[0], procs: ids, start: time, status: form && form._checkin ? 'aguardando' : 'marcado',
       conv: form ? (form.plano ? form.convenio : 'Particular') : (payConv != null ? payConv : ((patientById(pt) || {}).conv || 'Particular')),
-      plano: form ? form.plano : (payPlano != null ? payPlano : false), date: date || state.date, dur: sumDur || gradeSlotAt(proId || PROS[0].id, date || state.date, time),
+      plano: isPlano, tabela: tab, date: date || state.date, dur: sumDur || gradeSlotAt(proId || PROS[0].id, date || state.date, time),
       price: sumPrice, fitIn: !!fitIn, note: form && form.notas ? form.notas : null, equip: equip || null,
       channel: form ? form.canal : 'Balcão', room: room || (form ? form.local : null),
       _patientName: patient && patient.patientName, isNewPt: patient && patient.isNew, linkedFrom: (form && form._linkedFrom) || null,
@@ -289,9 +294,10 @@ function App() {
     if (init.editing && init.appt) {
       const ids = new Set(seriesTargets(init.appt, init.scope || 'one'));
       const sumDur = form.procIds.reduce((s, id) => s + ((PROCS[id] || {}).dur || 0), 0);
-      const sumPrice = form.procIds.reduce((s, id) => s + ((PROCS[id] || {}).price || 0), 0);
+      const tabF = init.appt.plano ? null : (form.tabela || null);
+      const sumPrice = init.appt.plano ? procsPrice(form.procIds, null) : formPrice(form, procsPrice(form.procIds, tabF, form.proId));
       const isRetF = form.procIds.some(isRetProc);
-      setAppts(s => s.map(x => ids.has(x.id) ? { ...x, pro: form.proId, start: form.time, proc: form.procIds[0], procs: form.procIds, dur: sumDur || x.dur, price: sumPrice, room: form.local, note: form.notas || x.note, retornoDe: isRetF ? (form.retornoDe || null) : null, retMotivo: isRetF && !form.retornoDe ? (form.retMotivo || null) : null, date: x.id === init.appt.id ? form.date : x.date, ...(x.id === init.appt.id && (init.scope || 'one') === 'one' && x.series ? { series: null, seriesRule: null, seriesSeq: null } : {}) } : x));
+      setAppts(s => s.map(x => ids.has(x.id) ? { ...x, pro: form.proId, start: form.time, proc: form.procIds[0], procs: form.procIds, dur: sumDur || x.dur, price: sumPrice, tabela: tabF, room: form.local, note: form.notas || x.note, retornoDe: isRetF ? (form.retornoDe || null) : null, retMotivo: isRetF && !form.retornoDe ? (form.retMotivo || null) : null, date: x.id === init.appt.id ? form.date : x.date, ...(x.id === init.appt.id && (init.scope || 'one') === 'one' && x.series ? { series: null, seriesRule: null, seriesSeq: null } : {}) } : x));
       setBooking(null); setDraft(null);
       const pt = patientById(init.appt.pt) || { name: 'Paciente' };
       flash(ids.size > 1 ? `${ids.size} agendamentos da série atualizados` : `Agendamento atualizado · ${pt.name}`);
