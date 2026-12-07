@@ -87,9 +87,9 @@ function WaitlistDrawer({ entries, appts, blocks, date, open, setOpen, onFit, on
   return (
     <div style={{ flex: 'none', height: H, borderTop: `1px solid ${WT.border}`, background: WT.raised, display: 'flex', flexDirection: 'column', transition: 'height 140ms' }}>
       {/* barra recolhida / cabeçalho */}
-      <button onClick={() => setOpen(!open)} style={{ flex: 'none', height: 40, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', border: 'none', background: open ? WT.inset : 'transparent', borderBottom: open ? `1px solid ${WT.borderSub}` : 'none', cursor: 'pointer', fontFamily: WT.font, textAlign: 'left' }}>
+      <button onClick={() => setOpen(!open)} style={{ flex: 'none', height: 40, display: 'flex', alignItems: 'center', gap: 12, padding: '0 12px', border: 'none', background: open ? WT.inset : 'transparent', borderBottom: open ? `1px solid ${WT.borderSub}` : 'none', cursor: 'pointer', fontFamily: WT.font, textAlign: 'left' }}>
         <WIcon name="clipboard-list" size={16} color={WT.accent} />
-        <span style={{ fontSize: 13, fontWeight: WT.wHead, color: WT.fg }}>Lista de espera</span>
+        <span style={{ fontSize: 14, fontWeight: WT.wHead, color: WT.fg }}>Lista de espera</span>
         <WBadge type="neutral">{(entries || []).length}</WBadge>
         {todayFits > 0 && <WBadge type="success" icon="sparkles">{todayFits} com encaixe hoje</WBadge>}
         {(entries || []).some(wlLate) && <WBadge type="danger" icon="alert-triangle">{(entries || []).filter(wlLate).length} fora do prazo</WBadge>}
@@ -106,8 +106,8 @@ function WaitlistDrawer({ entries, appts, blocks, date, open, setOpen, onFit, on
             <span style={{ flex: 1 }} />
             <WButton variant="primary" size="s" leadingIcon="user-plus" label="Adicionar à lista" onClick={onAdd} />
           </div>
-          <div style={{ flex: 1, overflow: 'auto', padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {list.length === 0 && <div style={{ padding: 28, textAlign: 'center', color: WT.muted, fontSize: 13 }}>Nenhum paciente na lista de espera.</div>}
+          <div style={{ flex: 1, overflow: 'auto', padding: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {list.length === 0 && <div style={{ padding: 32, textAlign: 'center', color: WT.muted, fontSize: 14 }}>Nenhum paciente na lista de espera.</div>}
             {list.map(e => <WaitlistRow key={e.id} e={e} fits={compat[e.id] || 0} onFit={() => onFit(e)} onEdit={() => onEdit(e)} onRemove={() => onRemove(e)} />)}
           </div>
         </>
@@ -130,34 +130,34 @@ function WaitlistRow({ e, fits, onFit, onEdit, onRemove }) {
   ];
   return (
     <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
-      style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px', padding: '9px 12px 9px 10px', borderRadius: WT.rM, border: `1px solid ${hover ? WT.borderHover : WT.border}`, background: '#fff', borderLeft: `3px solid ${urg.color}` }}>
+      style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 12px', padding: '8px 12px 8px 8px', borderRadius: WT.rM, border: `1px solid ${hover ? WT.borderHover : WT.border}`, background: '#ffffff', borderLeft: `3px solid ${urg.color}` }}>
       <WAvatar initials={(pt.name || '?').split(' ').map(s => s[0]).slice(0, 2).join('')} size={32} />
       <div style={{ flex: '1 1 170px', minWidth: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ fontSize: 13.5, fontWeight: WT.wHead, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{pt.name}</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 14, fontWeight: WT.wHead, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{pt.name}</span>
           {e.urg !== 'normal' && <WBadge type={urg.badge}>{urg.label}</WBadge>}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, color: WT.accent, fontWeight: WT.wEmph }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: WT.accent, fontWeight: WT.wEmph }}>
           <WIcon name="phone" size={11} color={WT.accent} />{e.phone}
         </div>
       </div>
       {/* segunda linha: preferências e observação — quebram livremente, nada fica escondido */}
       <div style={{ order: 2, flex: '1 1 100%', minWidth: 0, display: 'flex', flexWrap: 'wrap', gap: '2px 12px', lineHeight: '17px', paddingLeft: 44 }}>
         {meta.map((m, i) => (
-          <span key={i} title={m.text} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11.5, color: WT.fg2, minWidth: 0 }}>
+          <span key={i} title={m.text} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: WT.fg2, minWidth: 0 }}>
             <WIcon name={m.icon} size={11} color={WT.muted} style={{ flex: 'none' }} />
             <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.text}</span>
           </span>
         ))}
-        {e.note && <span title={e.note} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11.5, color: WT.muted, minWidth: 0, maxWidth: 420 }}>
+        {e.note && <span title={e.note} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: WT.muted, minWidth: 0, maxWidth: 420 }}>
           <WIcon name="message-square" size={11} color={WT.muted} style={{ flex: 'none' }} />
           <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.note}</span>
         </span>}
       </div>
-      <div style={{ flex: '0 0 auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 2 }}>
-        <span title={`Na lista desde ${dateUtil.fmtShortDate(e.at)} · ${e.by}`} style={{ fontSize: 11.5, color: WT.muted, fontVariantNumeric: 'tabular-nums' }}>há {wlWaitingDays(e)} {wlWaitingDays(e) === 1 ? 'dia' : 'dias'} na lista</span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          {e.until && <span title="Data limite" style={{ display: 'inline-flex', alignItems: 'center', gap: 3, fontSize: 11.5, fontWeight: WT.wEmph, color: wlLate(e) ? WT.dangerFill : WT.fg2 }}><WIcon name="calendar-x" size={11} color={wlLate(e) ? WT.dangerFill : WT.muted} />até {dateUtil.fmtShortDate(e.until)}</span>}
+      <div style={{ flex: '0 0 auto', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4 }}>
+        <span title={`Na lista desde ${dateUtil.fmtShortDate(e.at)} · ${e.by}`} style={{ fontSize: 12, color: WT.muted, fontVariantNumeric: 'tabular-nums' }}>há {wlWaitingDays(e)} {wlWaitingDays(e) === 1 ? 'dia' : 'dias'} na lista</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          {e.until && <span title="Data limite" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: WT.wEmph, color: wlLate(e) ? WT.dangerFill : WT.fg2 }}><WIcon name="calendar-x" size={11} color={wlLate(e) ? WT.dangerFill : WT.muted} />até {dateUtil.fmtShortDate(e.until)}</span>}
         </div>
       </div>
       <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 4 }}>
@@ -197,50 +197,50 @@ function WaitlistEntryModal({ e, onClose, onSave }) {
     <CenterModal title={ed ? 'Editar entrada da lista de espera' : 'Adicionar à lista de espera'} icon="clipboard-list" onClose={onClose} width={620}
       footer={<><WButton variant="default" label="Cancelar" onClick={onClose} /><span style={{ flex: 1 }} />
         <WButton variant="primary" leadingIcon="check" label={ed ? 'Salvar' : 'Adicionar à lista'} onClick={save} /></>}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 10 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 12 }}>
           <WSelect label="Paciente" required value={f.pt} onChange={pickPatient} error={err.pt}
             options={PATIENTS.map(p => ({ value: p.id, label: p.name }))} />
           <WInput label="Telefone / WhatsApp" required value={f.phone} onChange={v => up({ phone: v })} prefixIcon="phone" error={err.phone} />
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 12 }}>
           <WSelect label="Procedimento" required value={f.proc} onChange={v => up({ proc: v, pro: '' })} error={err.proc}
             options={PROC_LIST.map(p => ({ value: p.id, label: `${p.name} · ${p.dur}min` }))} />
           <WSelect label="Convênio" value={f.conv} onChange={v => up({ conv: v })} options={CONVENIOS.map(c => ({ value: c, label: c }))} />
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <WSelect label="Médico preferido" value={f.pro} onChange={v => up({ pro: v })} placeholder="Sem preferência — qualquer médico apto"
             options={ablePros.map(p => ({ value: p.id, label: `${p.name} · ${p.spec}` }))} />
           {f.pro && <WCheckbox checked={f.anyPro} onChange={v => up({ anyPro: v })} label="Aceita outro médico apto se liberar um horário antes" />}
-          {!ablePros.length && <span style={{ fontSize: 12, color: WT.warning, display: 'inline-flex', alignItems: 'center', gap: 5 }}><WIcon name="alert-triangle" size={12} color={WT.warning} />Nenhuma grade oferece esse procedimento hoje.</span>}
+          {!ablePros.length && <span style={{ fontSize: 12, color: WT.warning, display: 'inline-flex', alignItems: 'center', gap: 4 }}><WIcon name="alert-triangle" size={12} color={WT.warning} />Nenhuma grade oferece esse procedimento hoje.</span>}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <WLabel>Turno preferido</WLabel>
             <WSegmented value={f.turn} onChange={v => up({ turn: v })} options={[{ value: 'qualquer', label: 'Qualquer' }, { value: 'manha', label: 'Manhã' }, { value: 'tarde', label: 'Tarde' }]} />
           </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <WLabel>Prioridade</WLabel>
             <WSegmented value={f.urg} onChange={v => up({ urg: v })} options={[{ value: 'normal', label: 'Normal' }, { value: 'alta', label: 'Alta' }, { value: 'urgente', label: 'Urgente' }]} />
           </div>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <WLabel>Dias da semana que o paciente prefere <span style={{ fontWeight: WT.wBody, color: WT.muted }}>· opcional</span></WLabel>
-          <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
             {DOW_ABBR.map((d, i) => {
               const on = (f.dow || []).includes(i);
               return <button key={i} onClick={() => up({ dow: on ? f.dow.filter(x => x !== i) : [...(f.dow || []), i] })}
-                style={{ width: 42, height: 32, borderRadius: WT.rM, cursor: 'pointer', fontFamily: WT.font, fontSize: 12, fontWeight: WT.wEmph, textTransform: 'capitalize', border: `1.5px solid ${on ? WT.borderAccent : WT.border}`, background: on ? WT.accentSoft : '#fff', color: on ? WT.accent : WT.fg2 }}>{d}</button>;
+                style={{ width: 42, height: 32, borderRadius: WT.rM, cursor: 'pointer', fontFamily: WT.font, fontSize: 12, fontWeight: WT.wEmph, textTransform: 'capitalize', border: `1.5px solid ${on ? WT.borderAccent : WT.border}`, background: on ? WT.accentSoft : '#ffffff', color: on ? WT.accent : WT.fg2 }}>{d}</button>;
             })}
           </div>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 10 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 12 }}>
           <WInput label="Data limite" type="date" value={f.until} onChange={v => up({ until: v })} hint="Precisa ser atendido até esta data" />
           <WSelect label="Unidade preferida" value={f.unit} onChange={v => up({ unit: v })} options={UNITS.map(u => ({ value: u, label: u }))} />
         </div>
         <WTextarea label="Observação" value={f.note} onChange={v => up({ note: v })} rows={2} placeholder="Ex.: só pode de manhã cedo, avisar pelo WhatsApp da mãe…" />
         {ed && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 10, borderTop: `1px solid ${WT.borderSub}` }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 10, borderTop: `1px solid ${WT.borderSub}` }}>
             <span style={{ fontSize: 12, color: WT.muted }}>Criado por {f.by} em {dateUtil.fmtShortDate(f.at)}.</span>
           </div>
         )}
@@ -256,7 +256,7 @@ function WaitlistColPill({ proId, date }) {
   if (!n) return null;
   return (
     <button onClick={ev => { ev.stopPropagation(); h.onOpenPro(proId); }} title="Pacientes na lista de espera compatíveis com esta agenda"
-      style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4, height: 22, padding: '0 8px', borderRadius: WT.pill, border: `1px solid ${WT.borderAccent}`, background: WT.accentSoft, color: WT.accent, fontFamily: WT.font, fontSize: 11, fontWeight: WT.wEmph, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+      style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 4, height: 24, padding: '0 8px', borderRadius: WT.pill, border: `1px solid ${WT.borderAccent}`, background: WT.accentSoft, color: WT.accent, fontFamily: WT.font, fontSize: 12, fontWeight: WT.wEmph, cursor: 'pointer', whiteSpace: 'nowrap' }}>
       <WIcon name="clipboard-list" size={11} color={WT.accent} />{n} na espera
     </button>
   );

@@ -42,9 +42,9 @@ function PermsMenu({ perms, setPerms, admin, setAdmin }) {
   return (
     <span ref={ref} style={{ position: 'relative', display: 'inline-flex' }}>
       <button onClick={() => setOpen(o => !o)} title="Simular permissões do usuário" style={{
-        display: 'inline-flex', alignItems: 'center', gap: 4, height: 32, padding: '0 8px 0 8px', borderRadius: WT.pill,
-        border: `1px solid ${restricted ? '#e2aa00' : WT.border}`, background: open ? WT.hover : (restricted ? '#fff6ba' : WT.inset), cursor: 'pointer', fontFamily: WT.font,
-        fontSize: 12, fontWeight: WT.wEmph, color: restricted ? '#865200' : WT.fg2, whiteSpace: 'nowrap',
+        display: 'inline-flex', alignItems: 'center', gap: 5, height: 30, padding: '0 8px 0 9px', borderRadius: WT.pill,
+        border: `1px solid ${restricted ? '#e8d27a' : WT.border}`, background: open ? WT.hover : (restricted ? '#fff6ba' : WT.inset), cursor: 'pointer', fontFamily: WT.font,
+        fontSize: 12.5, fontWeight: WT.wEmph, color: restricted ? '#865200' : WT.fg2,
       }}>
         <WIcon name={admin ? 'shield-check' : 'shield'} size={14} color={restricted ? '#865200' : WT.accent} />
         {admin ? 'Admin' : `Permissões ${on}/${PERM_DEFS.length}`}
@@ -52,31 +52,31 @@ function PermsMenu({ perms, setPerms, admin, setAdmin }) {
       </button>
       {open && (
         <div style={{ position: 'absolute', top: 36, right: 0, width: 360, background: WT.raised, borderRadius: WT.rL, border: `1px solid ${WT.border}`, boxShadow: WT.shDialog, zIndex: 60, display: 'flex', flexDirection: 'column', maxHeight: 'calc(100vh - 110px)', overflow: 'auto' }}>
-          <div style={{ padding: '12px 16px 8px', borderBottom: `1px solid ${WT.borderSub}` }}>
-            <div style={{ fontSize: 12, fontWeight: WT.wEmph, color: WT.muted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Simular permissões do usuário</div>
-            <div style={{ fontSize: 12, color: WT.fg2, marginTop: 4, lineHeight: 1.45 }}>Desligue uma permissão e veja como a agenda se comporta. Vale só para este navegador.</div>
+          <div style={{ padding: '12px 14px 10px', borderBottom: `1px solid ${WT.borderSub}` }}>
+            <div style={{ fontSize: 10.5, fontWeight: WT.wEmph, color: WT.muted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Simular permissões do usuário</div>
+            <div style={{ fontSize: 12.5, color: WT.fg2, marginTop: 4, lineHeight: 1.45 }}>Desligue uma permissão e veja como a agenda se comporta. Vale só para este navegador.</div>
             <div style={{ marginTop: 10 }}>
               <WSegmented size="m" value={admin ? 'admin' : 'user'} onChange={v => setAdmin(v === 'admin')}
                 options={[{ value: 'user', label: 'Usuário', icon: 'user-round' }, { value: 'admin', label: 'Admin da clínica', icon: 'shield-check' }]} />
             </div>
           </div>
           {admin && (
-            <div style={{ margin: '8px 16px 0', padding: '8px 8px', borderRadius: WT.rM, background: WT.accentSoft, fontSize: 12, color: WT.accent, lineHeight: 1.45, display: 'flex', gap: 8 }}>
+            <div style={{ margin: '10px 14px 0', padding: '8px 10px', borderRadius: WT.rM, background: WT.accentSoft, fontSize: 12.5, color: WT.accent, lineHeight: 1.45, display: 'flex', gap: 8 }}>
               <WIcon name="info" size={14} color={WT.accent} style={{ flex: 'none', marginTop: 2 }} />
               <span>O Admin da clínica sempre tem as 5 permissões e é o único que altera dias passados.</span>
             </div>
           )}
-          <div style={{ padding: '8px 8px 4px', opacity: admin ? 0.5 : 1, pointerEvents: admin ? 'none' : 'auto' }}>
+          <div style={{ padding: '6px 6px 4px', opacity: admin ? 0.5 : 1, pointerEvents: admin ? 'none' : 'auto' }}>
             {PERM_DEFS.map(d => {
               const v = !!eff[d.id];
               const disabledByView = d.id !== 'view' && !eff.view;
               return (
-                <div key={d.id} style={{ display: 'flex', gap: 12, padding: '8px 8px', borderRadius: WT.rM, alignItems: 'flex-start' }}>
+                <div key={d.id} style={{ display: 'flex', gap: 10, padding: '9px 8px', borderRadius: WT.rM, alignItems: 'flex-start' }}>
                   <span style={{ flex: 'none', marginTop: 1 }}><WToggle checked={v} onChange={nv => setPerms({ ...perms, [d.id]: nv })} /></span>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: 14, fontWeight: WT.wEmph, color: WT.fg }}>{d.label}</span>
-                      <code style={{ fontSize: 12, color: WT.muted, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>{d.keys}</code>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: 13.5, fontWeight: WT.wEmph, color: WT.fg }}>{d.label}</span>
+                      <code style={{ fontSize: 11, color: WT.muted, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}>{d.keys}</code>
                     </div>
                     {!v && <div style={{ fontSize: 12, color: WT.fg2, marginTop: 3, lineHeight: 1.45 }}>{d.off}</div>}
                     {v && disabledByView && <div style={{ fontSize: 12, color: WT.muted, marginTop: 3, lineHeight: 1.45 }}>Sem efeito enquanto "Ver a agenda" estiver desligada.</div>}
@@ -85,14 +85,14 @@ function PermsMenu({ perms, setPerms, admin, setAdmin }) {
               );
             })}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px 12px', borderTop: `1px solid ${WT.borderSub}`, opacity: admin ? 0.5 : 1, pointerEvents: admin ? 'none' : 'auto' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px 12px', borderTop: `1px solid ${WT.borderSub}`, opacity: admin ? 0.5 : 1, pointerEvents: admin ? 'none' : 'auto' }}>
             <span style={{ fontSize: 12, color: WT.muted, marginRight: 2 }}>Atalhos</span>
             {PERM_PRESETS.map(p => {
               const cur = preset && preset.id === p.id;
               return (
                 <button key={p.id} onClick={() => setPerms({ ...p.perms })} style={{
-                  height: 24, padding: '0 8px', borderRadius: WT.pill, cursor: 'pointer', fontFamily: WT.font, fontSize: 12, fontWeight: WT.wEmph,
-                  border: `1px solid ${cur ? WT.borderAccent : WT.border}`, background: cur ? WT.accentSoft : '#ffffff', color: cur ? WT.accent : WT.fg2,
+                  height: 26, padding: '0 10px', borderRadius: WT.pill, cursor: 'pointer', fontFamily: WT.font, fontSize: 12, fontWeight: WT.wEmph,
+                  border: `1px solid ${cur ? WT.borderAccent : WT.border}`, background: cur ? WT.accentSoft : '#fff', color: cur ? WT.accent : WT.fg2,
                 }}>{p.label}</button>
               );
             })}
@@ -107,7 +107,7 @@ function PermsMenu({ perms, setPerms, admin, setAdmin }) {
 function NoAgendaAccess() {
   return (
     <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, background: WT.bg }}>
-      <div style={{ maxWidth: 440, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+      <div style={{ maxWidth: 440, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
         <span style={{ width: 60, height: 60, borderRadius: '50%', background: WT.inset, border: `1px solid ${WT.border}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
           <WIcon name="lock" size={26} color={WT.fg2} />
         </span>

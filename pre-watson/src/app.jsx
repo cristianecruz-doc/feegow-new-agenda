@@ -2,9 +2,11 @@
    Feegow — New Agenda · App (state machine + wiring)
    ============================================================================ */
 
-// Watson customer theme has one accent (teal). Old prototype accents now resolve to it.
-const _TEAL = { accent: '#006a59', accentFill: '#007c68', accentFillHover: '#006a59', accentSoft: '#dff9f2', borderAccent: '#00a085', calSelBg: '#007c68', calToday: '#00a085', calTodayFg: '#006a59' };
-const ACCENTS = { teal: _TEAL, blue: _TEAL, violet: _TEAL };
+const ACCENTS = {
+  teal:   { accent: '#006a59', accentFill: '#007c68', accentFillHover: '#006a59', accentSoft: '#dff9f2', borderAccent: '#00a085', calSelBg: '#007c68', calToday: '#00a085', calTodayFg: '#006a59' },
+  blue:   { accent: '#1b5ea9', accentFill: '#1f6fb0', accentFillHover: '#1b5ea9', accentSoft: '#e3edf8', borderAccent: '#4e8de9', calSelBg: '#1f6fb0', calToday: '#4e8de9', calTodayFg: '#1b5ea9' },
+  violet: { accent: '#6d3aa6', accentFill: '#7b3fb0', accentFillHover: '#6d3aa6', accentSoft: '#f2eafb', borderAccent: '#9a6fce', calSelBg: '#7b3fb0', calToday: '#9a6fce', calTodayFg: '#6d3aa6' },
+};
 function applyAccent(key) { Object.assign(WT, ACCENTS[key] || ACCENTS.teal); }
 
 // Fixed product config (previously prototype tweaks; flow/permissions now live in
@@ -65,13 +67,10 @@ function App() {
 
 
   const [appts, setAppts] = React.useState(() => ALL_APPTS.map(a => ({ ...a })));
-  window.__appts = appts;   // regras de retorno (retorno.jsx) leem os agendamentos atuais
   const [blocks, setBlocks] = React.useState(() => SEED_BLOCKS.map(b => ({ ...b })));
-  // review links: ?view=semana&pros=all&free=1 opens a given state (used for the Watson report screenshots)
-  const __q = new URLSearchParams(location.search);
   const [app, setApp] = React.useState({
-    view: __q.get('view') || 'dia', date: TODAY, dayPro: 'p1', extraResources: [],
-    filters: { pros: __q.get('pros') === 'all' ? null : ['p1'], spec: [], conv: [], unit: [], room: [], proc: [] }, freeOnly: __q.get('free') === '1',
+    view: 'dia', date: TODAY, dayPro: 'p1', extraResources: [],
+    filters: { pros: ['p1'], spec: [], conv: [], unit: [], room: [], proc: [] }, freeOnly: false,
     sidebarCollapsed: false,
     // Seletor de agendas fixo na barra lateral (abaixo do status)
     agendasPlacement: 'sidebar',
@@ -79,8 +78,6 @@ function App() {
     cardStyle: 'filled', density: 'compact', zoom: 1,
     // Sinalizadores exibidos nos cards
     showPriorityFlags: false, showNewPatientFlag: false,
-    // Cancelados na grade (desligado: ficam só no pill "Cancelados" da barra)
-    showCancelled: false,
     // Página ativa do módulo ('agenda' | 'agenda-options')
     page: 'agenda',
   });
@@ -131,9 +128,8 @@ function App() {
     const st = STATUS[status] || {};
     flash(`Status: ${st.label || status}`, { action: { label: 'Desfazer', onClick: () => { setAppts(s => s.map(x => x.id === a.id ? { ...x, status: prev } : x)); setToast(null); } } });
   };
-  // cancelados vivem no pill "Cancelados" da barra (abre a lista + agendamento completo);
-  // só entram na grade com "Exibir cancelados na agenda" ligado nas configurações de visualização
-  const filtered = filterAppts(appts, app.filters).filter(a => !cfgHiddenStatuses().includes(a.status) && (app.showCancelled || a.status !== 'cancelado'));
+  // cancelados saem da grade e vivem no pill "Cancelados" da barra (abre a lista + agendamento completo)
+  const filtered = filterAppts(appts, app.filters).filter(a => !cfgHiddenStatuses().includes(a.status) && a.status !== 'cancelado');
   const cancelledDay = React.useMemo(() => {
     const inWeek = app.view === 'semana' ? new Set(dateUtil.weekDaysOf(app.date, app.weekHideWeekend ? 5 : 6)) : null;
     return filterAppts(appts, app.filters).filter(a => a.status === 'cancelado' && !a.deleted && (inWeek ? inWeek.has(a.date) : a.date === app.date)).sort((x, y) => (x.date + x.start).localeCompare(y.date + y.start));
@@ -166,7 +162,6 @@ function App() {
       price: sumPrice, fitIn: !!fitIn, note: form && form.notas ? form.notas : null, equip: equip || null,
       channel: form ? form.canal : 'Balcão', room: room || (form ? form.local : null),
       _patientName: patient && patient.patientName, isNewPt: patient && patient.isNew, linkedFrom: (form && form._linkedFrom) || null,
-      retornoDe: (form && ids.some(isRetProc) && form.retornoDe) || null, retMotivo: (form && ids.some(isRetProc) && !form.retornoDe && form.retMotivo) || null,
       series: series || null, seriesRule: seriesRule || null, seriesSeq: seriesSeq || null,
     };
     setAppts(s => [...s, na]);
@@ -186,7 +181,7 @@ function App() {
       if (ids[0] && g.procs && !g.procs.includes(ids[0])) { skipped.push({ date: d, why: 'grade não atende o procedimento' }); return; }
       const blk = blocks.some(b => blockOnDate(b, d) && blockCoversPro(b, proId) && m < toMin(b.end) && m + dur > toMin(b.start));
       if (blk) { skipped.push({ date: d, why: 'bloqueio de agenda' }); return; }
-      const busy = appts.some(a => a.pro === proId && a.date === d && a.status !== 'cancelado' && !a.deleted && m < toMin(a.start) + (a.dur || 0) && m + dur > toMin(a.start));
+      const busy = appts.some(a => a.pro === proId && a.date === d && a.status !== 'cancelado' && m < toMin(a.start) + (a.dur || 0) && m + dur > toMin(a.start));
       if (busy && !payload.fitIn) { skipped.push({ date: d, why: 'horário já ocupado' }); return; }
       ok.push(d);
     });
@@ -230,7 +225,7 @@ function App() {
     const cands = (candidateIds && candidateIds.length) ? candidateIds : PROS.map(p => p.id);
     const m = toMin(time);
     const hasGrade = id => !!gradeAt(id, date, time);
-    const busy = id => appts.some(a => a.pro === id && a.date === date && a.status !== 'cancelado' && !a.deleted && m >= toMin(a.start) && m < toMin(a.start) + (a.dur || 0));
+    const busy = id => appts.some(a => a.pro === id && a.date === date && a.status !== 'cancelado' && m >= toMin(a.start) && m < toMin(a.start) + (a.dur || 0));
     return cands.find(id => hasGrade(id) && !busy(id))   // grade + livre
       || cands.find(id => hasGrade(id))                   // tem grade (mesmo ocupado)
       || cands[0];
@@ -253,12 +248,7 @@ function App() {
       ctx.proOptions = candidates.length ? candidates : PROS.map(p => p.id);
       ctx.proId = pickFreePro(slot.date, ctx.time, ctx.proOptions);
       ctx.pickPro = true;
-      // semana só com UMA agenda de equipamento: o agendamento nasce nesse equipamento
-      const eqs = (agendaSelection(state, set).selected || []).filter(r => r.kind === 'equip');
-      if (!candidates.length && eqs.length === 1) { slot.equip = eqs[0].id; ctx.equip = eqs[0].id; }
     }
-    // coluna de equipamento: o equipamento já vem definido e a recepção escolhe o profissional
-    if (slot.equip) { ctx.proId = ''; ctx.pickPro = true; ctx.proOptions = PROS.map(p => p.id); ctx.fromEquip = true; }
     setDraft({ colId, time: ctx.time, dur: gradeSlotAt(ctx.proId, slot.date, ctx.time) || 30 });
     if (BOOKING_FLOW === 'two-tier') setQuick({ ctx, rect });
     else openBooking(ctx);
@@ -290,8 +280,7 @@ function App() {
       const ids = new Set(seriesTargets(init.appt, init.scope || 'one'));
       const sumDur = form.procIds.reduce((s, id) => s + ((PROCS[id] || {}).dur || 0), 0);
       const sumPrice = form.procIds.reduce((s, id) => s + ((PROCS[id] || {}).price || 0), 0);
-      const isRetF = form.procIds.some(isRetProc);
-      setAppts(s => s.map(x => ids.has(x.id) ? { ...x, pro: form.proId, start: form.time, proc: form.procIds[0], procs: form.procIds, dur: sumDur || x.dur, price: sumPrice, room: form.local, note: form.notas || x.note, retornoDe: isRetF ? (form.retornoDe || null) : null, retMotivo: isRetF && !form.retornoDe ? (form.retMotivo || null) : null, date: x.id === init.appt.id ? form.date : x.date, ...(x.id === init.appt.id && (init.scope || 'one') === 'one' && x.series ? { series: null, seriesRule: null, seriesSeq: null } : {}) } : x));
+      setAppts(s => s.map(x => ids.has(x.id) ? { ...x, pro: form.proId, start: form.time, proc: form.procIds[0], procs: form.procIds, dur: sumDur || x.dur, price: sumPrice, room: form.local, note: form.notas || x.note, date: x.id === init.appt.id ? form.date : x.date, ...(x.id === init.appt.id && (init.scope || 'one') === 'one' && x.series ? { series: null, seriesRule: null, seriesSeq: null } : {}) } : x));
       setBooking(null); setDraft(null);
       const pt = patientById(init.appt.pt) || { name: 'Paciente' };
       flash(ids.size > 1 ? `${ids.size} agendamentos da série atualizados` : `Agendamento atualizado · ${pt.name}`);
@@ -329,16 +318,6 @@ function App() {
     } else flash('Agendamento cancelado · horário liberado', { tone: 'danger' });
     if (!mvp) wlOfferFreed(a);
   }
-  // exclusão (CON-1854): some da agenda e dos relatórios; não é cancelamento, não avisa o paciente
-  function confirmDelete(info) {
-    const a = cancel.a;
-    const ids = new Set(seriesTargets(a, cancel.scope || 'one'));
-    const del = new Set(appts.filter(x => ids.has(x.id) && !x.deleted && !deleteBlockedWhy(x)).map(x => x.id));
-    const n = del.size;
-    setAppts(s => s.map(x => del.has(x.id) ? { ...x, deleted: true, deletedReason: info.reason, deletedAt: new Date().toISOString(), deletedBy: 'Você' } : x));
-    setCancel(null);
-    flash(n > 1 ? `${n} agendamentos da série excluídos · horários liberados` : 'Agendamento excluído · horário liberado', { tone: 'danger' });
-  }
   // horário liberado (cancelamento/falta): oferece quem está esperando por essa agenda
   function wlOfferFreed(a) {
     const cands = wlForPro(wl, a.pro, a.date);
@@ -353,6 +332,17 @@ function App() {
   function doReschedule(a) {
     const r0 = ruleEdit(a, a.date, 'remarcar');
     if (r0.block) { setCtxCard(null); setRuleBlock({ title: r0.title, text: r0.block }); return; }
+    // Configuração: bloquear remarcação de retorno de paciente faltoso
+    const pt = patientById(a.pt) || {};
+    const isRet = apptProcIds(a).includes('retorno');
+    if (cfgGet('bloqueioretornofaltoso') && isRet && (pt.noShows || 0) > 0) {
+      setCtxCard(null);
+      setRuleBlock({
+        title: 'Remarcação de retorno bloqueada',
+        text: `${pt.name || 'O paciente'} tem ${pt.noShows} falta${pt.noShows > 1 ? 's' : ''} registrada${pt.noShows > 1 ? 's' : ''}. A clínica não permite remarcar o retorno gratuito nesse caso — agende uma nova consulta.`,
+      });
+      return;
+    }
     setCtxCard(null); setReschedule({ a, prevFreeOnly: app.freeOnly }); set({ freeOnly: true });
   }
   function cancelReschedule() { if (reschedule) set({ freeOnly: reschedule.prevFreeOnly }); setReschedule(null); }
@@ -367,8 +357,6 @@ function App() {
       setRuleBlock({ title: 'Dia sem agenda aberta', text: `${p.name || 'O profissional'} não tem grade de atendimento em ${fmtShortDate(date)}. Escolha um dia com agenda aberta ou ative “Permitir remarcar em dia sem agenda aberta” nas configurações.` });
       return;
     }
-    // retorno: a nova data precisa estar dentro do período da consulta de origem
-    const rb = retDateBlock(a, date); if (rb) { setRuleBlock(rb); return; }
     // validação: profissional de destino atende convênio/serviço?
     if (newPro && newPro !== a.pro) {
       const conv = a.conv || 'Particular';
@@ -423,24 +411,11 @@ function App() {
     setTimeout(() => flash(n ? `${n} agendamento${n > 1 ? 's' : ''} atualizado${n > 1 ? 's' : ''} para ${st.label}` : 'Nenhum agendamento pendente hoje'), 0);
   }
 
-  // retorno: abre o agendamento já ligado à consulta de origem, com o mesmo profissional,
-  // o procedimento de retorno da origem e o primeiro horário livre dentro do período
   function doRetorno(a) {
     setCtxCard(null);
     if (!perm.book) { setRuleBlock({ title: 'Sem permissão', text: PERM_MSG.book }); return; }
     const pt = patientById(a.pt) || {};
-    const info = retOriginInfo(a, TODAY, appts);
-    const procId = info ? info.retProc : 'retorno';
-    const slot = info ? retNextSlots(a.pro, TODAY, info.until, procId, appts, 1)[0] : null;
-    openBooking({ date: slot ? slot.date : TODAY, time: slot ? slot.time : a.start, proId: a.pro, procIds: [procId], retornoDe: a.id, patient: { patientId: a.pt, patientName: pt.name || a._patientName, isNew: false } });
-  }
-  // retorno remarcado/arrastado para depois do fim do período da origem → bloqueia (legado: Remarcar.asp)
-  function retDateBlock(a, date) {
-    if (!a.retornoDe || !apptIsRet(a)) return null;
-    const o = appts.find(x => x.id === a.retornoDe); if (!o) return null;
-    const w = retWindow(o); const until = retAddDays(o.date, w.dias);
-    if (date <= until && date >= o.date) return null;
-    return { title: 'Fora do período de retorno', text: `Este retorno é da consulta de ${retFmt(o.date)} e vale até ${retFmt(until)} (${w.dias} dias, ${w.fonte}). Escolha uma data até ${retFmt(until)} ou agende uma consulta normal.` };
+    openBooking({ date: state.date, time: a.start, proId: a.pro, procIds: ['retorno'], patient: { patientId: a.pt, patientName: pt.name || a._patientName, isNew: false } });
   }
 
   // Coluna de destino é de um profissional? (validação de convênio/serviço só vale p/ médico)
@@ -458,7 +433,6 @@ function App() {
     applyDropNow(a, colId, min, slot);
   }
   function applyDropNow(a, colId, min, slot) {
-    const rb = retDateBlock(a, slot.date || a.date); if (rb) { setRuleBlock(rb); setDrag({ appt: null }); return; }
     // ---- validação: o médico de destino atende o convênio e realiza o serviço? ----
     const tPro = targetProOf(colId);
     if (tPro && tPro !== a.pro) {
@@ -521,11 +495,10 @@ function App() {
 
   const viewProps = { state, set, appts: filtered, blocks, drag: dragApi, onSlotClick, onCardOpen: (a, rect) => setCtxCard({ a, rect }), onBlockOpen: b => openBooking({ block: b, kind: 'bloqueio', date: b.date, time: b.start, proId: b.pro }), onBlockPick: bs => setBlockPick(bs), draft };
 
-  // Seletor de agendas na barra lateral: Dia/Semana (profissionais + equipamentos) e Equipamentos (só equipamentos)
+  // Seletor de agendas na barra lateral (só nas views multi-recurso Dia/Semana)
   const agendasInSidebar = app.agendasPlacement === 'sidebar';
-  const sidebarAgendaSel = !agendasInSidebar ? null
-    : (state.view === 'dia' || state.view === 'semana') ? agendaSelection(state, set)
-    : state.view === 'equip' ? equipSelection(state, set) : null;
+  const sidebarAgendaSel = (agendasInSidebar && (state.view === 'dia' || state.view === 'semana'))
+    ? agendaSelection(state, set) : null;
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: WT.bg }}>
@@ -541,9 +514,9 @@ function App() {
           <Toolbar state={state} set={set} compact={compact} cancelled={cancelledDay} onOpenAppt={ap => openEdit(ap)}
             onNew={() => openBooking({ date: state.date, time: '08:00', proId: app.dayPro })} />
           {reschedule && (() => { const rp = patientById(reschedule.a.pt) || { name: reschedule.a._patientName || 'Paciente' }; return (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 16px', background: WT.accentSoft, borderBottom: `1px solid ${WT.borderAccent}`, flex: 'none' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 16px', background: WT.accentSoft, borderBottom: `1px solid ${WT.borderAccent}`, flex: 'none' }}>
               <WIcon name="calendar-clock" size={17} color={WT.accent} style={{ flex: 'none' }} />
-              <div style={{ flex: 1, minWidth: 0, fontSize: 14, color: WT.fg }}>
+              <div style={{ flex: 1, minWidth: 0, fontSize: 13, color: WT.fg }}>
                 <strong style={{ fontWeight: WT.wHead, color: WT.accent }}>Remarcando {rp.name}</strong>
                 <span style={{ color: WT.fg2 }}> — escolha o novo horário livre. Você pode trocar de agenda, data e visualização.</span>
               </div>
@@ -551,9 +524,9 @@ function App() {
             </div>
           ); })()}
           {wlFit && (() => { const wp = wlPatient(wlFit.e), wproc = PROCS[wlFit.e.proc] || {}; const able = wlAblePros(wlFit.e); return (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 16px', background: WT.accentSoft, borderBottom: `1px solid ${WT.borderAccent}`, flex: 'none' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 16px', background: WT.accentSoft, borderBottom: `1px solid ${WT.borderAccent}`, flex: 'none' }}>
               <WIcon name="clipboard-list" size={17} color={WT.accent} style={{ flex: 'none' }} />
-              <div style={{ flex: 1, minWidth: 0, fontSize: 14, color: WT.fg }}>
+              <div style={{ flex: 1, minWidth: 0, fontSize: 13, color: WT.fg }}>
                 <strong style={{ fontWeight: WT.wHead, color: WT.accent }}>Marcando {wp.name} · {wproc.name}</strong>
                 <span style={{ color: WT.fg2 }}> — escolha um horário livre. Estão em destaque apenas as grades que atendem esse procedimento ({able.length} médico{able.length > 1 ? 's' : ''} apto{able.length > 1 ? 's' : ''}); você pode trocar de agenda, data e visualização.</span>
               </div>
@@ -589,7 +562,7 @@ function App() {
       </div>
 
       {/* overlays */}
-      {rcScope && <RecurrenceScopeModal verb={rcScope.verb} a={rcScope.a} danger={rcScope.danger} total={appts.filter(x => x.series === rcScope.a.series && x.status !== 'cancelado' && !x.deleted).length}
+      {rcScope && <RecurrenceScopeModal verb={rcScope.verb} a={rcScope.a} danger={rcScope.danger} total={appts.filter(x => x.series === rcScope.a.series && x.status !== 'cancelado').length}
         onClose={() => setRcScope(null)} onConfirm={sc => { const t = rcScope.then; setRcScope(null); t(sc); }} />}
       {rcPending && <RecurrenceConflictsModal ok={rcPending.ok} skipped={rcPending.skipped} onClose={() => setRcPending(null)}
         onConfirm={() => { const p = rcPending; setRcPending(null); const na = commitSeries(p.payload, p.ok); p.after && na && p.after(na, p.ok.length); }} />}
@@ -599,7 +572,7 @@ function App() {
         onReschedule={doReschedule} onCancel={doCancel} onOpen={openEdit} onRetorno={doRetorno} />}
       {quick && <QuickCreatePopover ctx={quick.ctx} anchorRect={quick.rect} onClose={() => { setQuick(null); setDraft(null); }} onMore={ctx => openBooking(ctx)} onSave={onQuickSave} onDraft={onDraft} />}
       {booking && compact && <BookingHost init={booking.init} config={config} flow={BOOKING_FLOW === 'two-tier' ? 'drawer' : BOOKING_FLOW} compact={compact} perms={PERMS} appts={appts} flash={flash} onCancel={() => { setBooking(null); setDraft(null); }} onSave={onBookingSave} onDraft={onDraft} blockApi={blockApi} />}
-      {cancel && <CancelModal a={cancel.a} onClose={() => setCancel(null)} onConfirm={confirmCancel} onDelete={confirmDelete} />}
+      {cancel && <CancelModal a={cancel.a} onClose={() => setCancel(null)} onConfirm={confirmCancel} />}
       {blockPick && <BlockChooser blocks={blockPick} onClose={() => setBlockPick(null)} onPick={b => { setBlockPick(null); openBooking({ block: b, kind: 'bloqueio', date: b.date, time: b.start, proId: b.pro }); }} />}
       {dropError && <CenterModal
         title={dropError.kind === 'conv' ? 'Convênio não atendido' : 'Serviço não oferecido'}

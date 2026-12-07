@@ -40,9 +40,9 @@ function ModuleItem({ label, dropdown, active, items, current, onNavigate }) {
   return (
     <>
       <button ref={ref} onClick={() => hasMenu && setOpen(o => !o)} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{
-        display: 'inline-flex', alignItems: 'center', gap: 5, height: 34, padding: '0 10px', borderRadius: WT.rM,
+        display: 'inline-flex', alignItems: 'center', gap: 4, height: 32, padding: '0 8px', borderRadius: WT.rM,
         border: 'none', background: (hover || open) ? WT.hover : 'transparent', cursor: 'pointer', fontFamily: WT.font,
-        fontSize: 14.5, fontWeight: active ? WT.wHead : WT.wBody, color: WT.fg, whiteSpace: 'nowrap',
+        fontSize: 14, fontWeight: active ? WT.wHead : WT.wBody, color: WT.fg, whiteSpace: 'nowrap',
       }}>
         {label}
         {dropdown && <WIcon name={hasMenu ? (open ? 'chevron-up' : 'chevron-down') : 'chevrons-up-down'} size={13} color={WT.muted} />}
@@ -52,18 +52,18 @@ function ModuleItem({ label, dropdown, active, items, current, onNavigate }) {
           <div onMouseDown={e => e.stopPropagation()} style={{
             position: 'fixed', left: Math.min(rect.left, window.innerWidth - 284), top: rect.bottom + 6, width: 272,
             background: WT.raised, border: `1px solid ${WT.border}`, borderRadius: WT.rL, boxShadow: WT.shPopout,
-            padding: 6, display: 'flex', flexDirection: 'column', gap: 2,
+            padding: 8, display: 'flex', flexDirection: 'column', gap: 4,
           }}>
             {items.map(it => {
               const on = current === it.id;
               return (
                 <button key={it.id} onClick={() => { setOpen(false); if (it.href) { window.location.href = it.href; return; } onNavigate && onNavigate(it.id); }} style={{
-                  display: 'flex', alignItems: 'flex-start', gap: 10, padding: '9px 10px', borderRadius: WT.rM,
+                  display: 'flex', alignItems: 'flex-start', gap: 12, padding: '8px 8px', borderRadius: WT.rM,
                   border: 'none', background: on ? WT.accentSoft : 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: WT.font, width: '100%',
                 }} onMouseEnter={e => { if (!on) e.currentTarget.style.background = WT.hover; }} onMouseLeave={e => { if (!on) e.currentTarget.style.background = 'transparent'; }}>
                   <WIcon name={it.icon} size={17} color={on ? WT.accent : WT.fg2} style={{ flex: 'none', marginTop: 1 }} />
-                  <span style={{ display: 'flex', flexDirection: 'column', gap: 1, minWidth: 0 }}>
-                    <span style={{ fontSize: 13.5, fontWeight: WT.wEmph, color: on ? WT.accent : WT.fg }}>{it.label}</span>
+                  <span style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                    <span style={{ fontSize: 14, fontWeight: WT.wEmph, color: on ? WT.accent : WT.fg }}>{it.label}</span>
                     <span style={{ fontSize: 12, color: WT.muted, lineHeight: 1.35 }}>{it.desc}</span>
                   </span>
                   {it.href && <WIcon name="arrow-up-right" size={14} color={WT.accent} style={{ flex: 'none', marginTop: 2 }} />}
@@ -81,10 +81,10 @@ function ProductTab({ active, label, children, onClick }) {
   const [hover, setHover] = React.useState(false);
   return (
     <button onClick={onClick} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{
-      display: 'inline-flex', alignItems: 'center', gap: 8, height: 30, padding: '0 12px 0 6px', borderRadius: 8,
-      border: 'none', cursor: 'pointer', fontFamily: WT.font, fontSize: 14, fontWeight: 600, color: '#fff',
-      background: active ? '#34383e' : (hover ? '#ffffff12' : 'transparent'),
-      boxShadow: active ? 'inset 0 1px 0 #ffffff1f' : 'none', whiteSpace: 'nowrap',
+      display: 'inline-flex', alignItems: 'center', gap: 8, height: 32, padding: '0 12px 0 8px', borderRadius: 8,
+      border: 'none', cursor: 'pointer', fontFamily: WT.font, fontSize: 14, fontWeight: WT.wHead, color: '#ffffff',
+      background: active ? '#565f5f' : (hover ? '#4a5151' : 'transparent'),
+      boxShadow: active ? 'inset 0 1px 0 #4a5151' : 'none', whiteSpace: 'nowrap',
     }}>
       {children}
       {label}
@@ -109,28 +109,28 @@ function EditionMenu({ edition, onEdition }) {
   return (
     <span ref={ref} style={{ position: 'relative', display: 'inline-flex' }}>
       <button onClick={() => setOpen(o => !o)} title="Edição do produto" style={{
-        display: 'inline-flex', alignItems: 'center', gap: 5, height: 30, padding: '0 8px 0 10px', borderRadius: WT.pill,
+        display: 'inline-flex', alignItems: 'center', gap: 4, height: 32, padding: '0 8px 0 8px', borderRadius: WT.pill,
         border: `1px solid ${WT.border}`, background: open ? WT.hover : WT.inset, cursor: 'pointer', fontFamily: WT.font,
-        fontSize: 12.5, fontWeight: WT.wEmph, color: WT.fg2,
+        fontSize: 12, fontWeight: WT.wEmph, color: WT.fg2,
       }}>
         <span style={{ width: 6, height: 6, borderRadius: '50%', background: WT.accent, flex: 'none' }} />
         {cur.label}
         <WIcon name={open ? 'chevron-up' : 'chevron-down'} size={14} color={WT.muted} />
       </button>
       {open && (
-        <div style={{ position: 'absolute', top: 36, right: 0, minWidth: 212, background: WT.raised, borderRadius: WT.rL, border: `1px solid ${WT.border}`, boxShadow: WT.shDialog, padding: 6, zIndex: 60 }}>
-          <div style={{ padding: '4px 10px 6px', fontSize: 10.5, fontWeight: WT.wEmph, color: WT.muted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Edição do produto</div>
+        <div style={{ position: 'absolute', top: 36, right: 0, minWidth: 212, background: WT.raised, borderRadius: WT.rL, border: `1px solid ${WT.border}`, boxShadow: WT.shDialog, padding: 8, zIndex: 60 }}>
+          <div style={{ padding: '4px 8px 8px', fontSize: 12, fontWeight: WT.wEmph, color: WT.muted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Edição do produto</div>
           {opts.map(o => (
             <button key={o.value} onClick={() => { setOpen(false); if (o.href) { window.location.href = o.href; return; } onEdition(o.value); }} style={{
-              display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '8px 10px', borderRadius: WT.rM,
+              display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '8px 8px', borderRadius: WT.rM,
               border: 'none', background: o.value === edition ? WT.hover : 'transparent', cursor: 'pointer', textAlign: 'left',
-              fontFamily: WT.font, fontSize: 13.5, fontWeight: WT.wBody, color: WT.fg,
+              fontFamily: WT.font, fontSize: 14, fontWeight: WT.wBody, color: WT.fg,
               marginTop: o.href ? 5 : 0, borderTop: o.href ? `1px solid ${WT.borderSub}` : 'none', paddingTop: o.href ? 10 : 8,
             }} onMouseEnter={e => { if (o.value !== edition) e.currentTarget.style.background = WT.hover; }} onMouseLeave={e => { if (o.value !== edition) e.currentTarget.style.background = 'transparent'; }}>
               <WIcon name={o.href ? 'history' : (o.value === edition ? 'check' : 'circle')} size={15} color={o.value === edition ? WT.accent : WT.muted} style={{ flex: 'none' }} />
               <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                 {o.label}
-                {o.hint && <span style={{ fontSize: 11.5, color: WT.muted }}>{o.hint}</span>}
+                {o.hint && <span style={{ fontSize: 12, color: WT.muted }}>{o.hint}</span>}
               </span>
               {o.href && <WIcon name="arrow-up-right" size={14} color={WT.accent} style={{ flex: 'none' }} />}
             </button>
@@ -158,24 +158,24 @@ function LangMenu({ lang, onLang }) {
   return (
     <span ref={ref} style={{ position: 'relative', display: 'inline-flex' }}>
       <button onClick={() => setOpen(o => !o)} title="Idioma / Language" style={{
-        display: 'inline-flex', alignItems: 'center', gap: 5, height: 30, padding: '0 8px 0 9px', borderRadius: WT.pill,
+        display: 'inline-flex', alignItems: 'center', gap: 4, height: 32, padding: '0 8px 0 8px', borderRadius: WT.pill,
         border: `1px solid ${WT.border}`, background: open ? WT.hover : WT.inset, cursor: 'pointer', fontFamily: WT.font,
-        fontSize: 12.5, fontWeight: WT.wEmph, color: WT.fg2,
+        fontSize: 12, fontWeight: WT.wEmph, color: WT.fg2,
       }}>
         <WIcon name="globe" size={14} color={WT.muted} style={{ flex: 'none' }} />
         {cur.code}
         <WIcon name={open ? 'chevron-up' : 'chevron-down'} size={14} color={WT.muted} />
       </button>
       {open && (
-        <div style={{ position: 'absolute', top: 36, right: 0, minWidth: 168, background: WT.raised, borderRadius: WT.rL, border: `1px solid ${WT.border}`, boxShadow: WT.shDialog, padding: 6, zIndex: 60 }}>
-          <div style={{ padding: '4px 10px 6px', fontSize: 10.5, fontWeight: WT.wEmph, color: WT.muted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Idioma / Language</div>
+        <div style={{ position: 'absolute', top: 36, right: 0, minWidth: 168, background: WT.raised, borderRadius: WT.rL, border: `1px solid ${WT.border}`, boxShadow: WT.shDialog, padding: 8, zIndex: 60 }}>
+          <div style={{ padding: '4px 8px 8px', fontSize: 12, fontWeight: WT.wEmph, color: WT.muted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Idioma / Language</div>
           {opts.map(o => (
             <button key={o.value} onClick={() => { onLang(o.value); setOpen(false); }} style={{
-              display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '8px 10px', borderRadius: WT.rM,
+              display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '8px 8px', borderRadius: WT.rM,
               border: 'none', background: o.value === lang ? WT.hover : 'transparent', cursor: 'pointer', textAlign: 'left',
-              fontFamily: WT.font, fontSize: 13.5, fontWeight: WT.wBody, color: WT.fg,
+              fontFamily: WT.font, fontSize: 14, fontWeight: WT.wBody, color: WT.fg,
             }} onMouseEnter={e => { if (o.value !== lang) e.currentTarget.style.background = WT.hover; }} onMouseLeave={e => { if (o.value !== lang) e.currentTarget.style.background = 'transparent'; }}>
-              <span style={{ width: 22, fontSize: 11, fontWeight: WT.wHead, color: o.value === lang ? WT.accent : WT.muted, flex: 'none' }}>{o.code}</span>
+              <span style={{ width: 22, fontSize: 12, fontWeight: WT.wHead, color: o.value === lang ? WT.accent : WT.muted, flex: 'none' }}>{o.code}</span>
               <span style={{ flex: 1 }}>{o.label}</span>
               {o.value === lang && <WIcon name="check" size={15} color={WT.accent} style={{ flex: 'none' }} />}
             </button>
@@ -197,35 +197,35 @@ function TopNavbar({ unit, onUnit, onToggleSidebar, compact, edition, onEdition,
   return (
     <header style={{ flex: 'none', display: 'flex', flexDirection: 'column', zIndex: 30 }}>
       {/* Linha 1 — faixa escura: alternador de produtos */}
-      <div style={{ position: 'relative', height: 40, background: '#1b1e22', display: 'flex', alignItems: 'center', gap: 4, padding: '0 8px', flex: 'none' }}>
+      <div style={{ position: 'relative', height: 40, background: '#3d4343', display: 'flex', alignItems: 'center', gap: 4, padding: '0 8px', flex: 'none' }}>
         <ProductTab active label="Feegow">
-          <span style={{ width: 24, height: 24, borderRadius: 6, background: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+          <span style={{ width: 24, height: 24, borderRadius: 8, background: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
             <img src={(window.__resources && window.__resources.feegowSymbol) || "assets/symbol-feegow-primary.svg"} alt="" style={{ width: 16, height: 16, display: 'block' }} />
           </span>
         </ProductTab>
         <ProductTab label="Doctoralia">
-          <span style={{ width: 24, height: 24, borderRadius: 6, background: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+          <span style={{ width: 24, height: 24, borderRadius: 8, background: '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
             <img src={(window.__resources && window.__resources.doctoIcon) || "assets/icon-doctoralia.png"} alt="" style={{ width: 18, height: 18, display: 'block' }} />
           </span>
         </ProductTab>
         {/* alça de arrastar (janela desktop) */}
-        <div style={{ position: 'absolute', left: '50%', top: 6, transform: 'translateX(-50%)', width: 44, height: 4, borderRadius: 999, background: '#41464c' }} />
+        <div style={{ position: 'absolute', left: '50%', top: 6, transform: 'translateX(-50%)', width: 44, height: 4, borderRadius: 999, background: '#565f5f' }} />
       </div>
 
       {/* Linha 2 — barra branca: menu de funcionalidades */}
-      <div style={{ height: 52, background: WT.raised, borderBottom: `1px solid ${WT.border}`, display: 'flex', alignItems: 'center', gap: 2, padding: '0 10px', flex: 'none' }}>
+      <div style={{ height: 52, background: WT.raised, borderBottom: `1px solid ${WT.border}`, display: 'flex', alignItems: 'center', gap: 4, padding: '0 8px', flex: 'none' }}>
         <WIconButton name="menu" onClick={onToggleSidebar} color={WT.fg} title="Menu" />
         {!compact && (
-          <nav style={{ display: 'flex', alignItems: 'center', gap: 2, marginLeft: 4, minWidth: 0 }}>
+          <nav style={{ display: 'flex', alignItems: 'center', gap: 4, marginLeft: 4, minWidth: 0 }}>
             {shown.map(m => <ModuleItem key={m.label} {...m} active={m.label === 'Agenda'} items={m.label === 'Agenda' ? AGENDA_SUBMENU : null} current={page || 'agenda'} onNavigate={onNavigate} />)}
             {overflow.length > 0 && <ModuleItem label="Mais" dropdown items={overflow.map(m => ({ id: 'mod-' + m.label, icon: 'square-arrow-out-up-right', label: m.label }))} current={page || 'agenda'} onNavigate={() => {}} />}
-            <span style={{ width: 1, height: 22, background: WT.borderSub, margin: '0 6px', flex: 'none' }} />
+            <span style={{ width: 1, height: 22, background: WT.borderSub, margin: '0 8px', flex: 'none' }} />
             <WIconButton name="database" color={WT.fg2} title="Cadastros" />
             {!tight && <WIconButton name="settings" color={WT.fg2} title="Configurações" />}
           </nav>
         )}
         <div style={{ flex: 1 }} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <LangMenu lang={lang} onLang={onLang} />
           <span style={{ width: 6, flex: 'none' }} />
           <EditionMenu edition={edition} onEdition={onEdition} />
@@ -237,12 +237,12 @@ function TopNavbar({ unit, onUnit, onToggleSidebar, compact, edition, onEdition,
           {!compact && !tight && <WIconButton name="list-checks" color={WT.fg2} title="Tarefas" />}
           <span style={{ position: 'relative', display: 'inline-flex' }}>
             <WIconButton name="bell" color={WT.fg2} title="Notificações" />
-            <span style={{ position: 'absolute', top: 1, right: 1, minWidth: 15, height: 15, padding: '0 3px', borderRadius: 999, background: '#e8503a', color: '#fff', fontSize: 10, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1, border: '1.5px solid #fff' }}>8</span>
+            <span style={{ position: 'absolute', top: 1, right: 1, minWidth: 15, height: 15, padding: '0 4px', borderRadius: 999, background: '#c9392d', color: '#ffffff', fontSize: 12, fontWeight: WT.wXbold, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', lineHeight: 1, border: '1.5px solid #ffffff' }}>8</span>
           </span>
           <WIconButton name="message-square" color={WT.fg2} title="Chat" />
           {!compact && !tight && <WIconButton name="circle-help" color={WT.fg2} title="Ajuda" />}
-          <button title="Marina R. · Recepção" style={{ width: 32, height: 32, marginLeft: 5, borderRadius: '50%', border: 'none', cursor: 'pointer', background: '#1aa1e6', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-            <WIcon name="user-round" size={17} color="#fff" />
+          <button title="Marina R. · Recepção" style={{ width: 32, height: 32, marginLeft: 5, borderRadius: '50%', border: 'none', cursor: 'pointer', background: '#007c68', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+            <WIcon name="user-round" size={17} color="#ffffff" />
           </button>
         </div>
       </div>
@@ -257,7 +257,7 @@ function SideNav({ icon, label, active, disabled, badge, collapsed, onClick }) {
     <button onClick={disabled ? undefined : onClick} title={collapsed ? label : undefined}
       onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       style={{
-        position: 'relative', display: 'flex', alignItems: 'center', gap: 10, width: '100%',
+        position: 'relative', display: 'flex', alignItems: 'center', gap: 12, width: '100%',
         height: 38, borderRadius: WT.rM, border: 'none', cursor: disabled ? 'not-allowed' : 'pointer',
         padding: collapsed ? 0 : '0 10px', justifyContent: collapsed ? 'center' : 'flex-start',
         background: active ? WT.accentSoft : (hover && !disabled ? WT.hover : 'transparent'), textAlign: 'left',
@@ -295,7 +295,7 @@ function CreateButton({ collapsed, onCreate }) {
       <button onClick={() => setOpen(o => !o)} style={{
         display: 'flex', alignItems: 'center', gap: 8, width: '100%', height: 38, cursor: 'pointer',
         padding: collapsed ? 0 : '0 12px', justifyContent: 'center',
-        borderRadius: WT.rM, border: `1px solid ${WT.border}`, background: '#fff', boxShadow: WT.shEmphasis,
+        borderRadius: WT.rM, border: `1px solid ${WT.border}`, background: '#ffffff', boxShadow: WT.shEmphasis,
         fontFamily: WT.font, fontSize: 14, fontWeight: WT.wEmph, color: WT.fg,
       }}>
         <WIcon name="plus" size={17} color={WT.accent} />
@@ -305,11 +305,11 @@ function CreateButton({ collapsed, onCreate }) {
       {open && (
         <div style={{
           position: 'absolute', top: 44, left: 0, width: collapsed ? 248 : '100%', minWidth: 248, zIndex: 60,
-          background: '#fff', border: `1px solid ${WT.border}`, borderRadius: WT.rL, boxShadow: WT.shPopout, overflow: 'hidden', padding: 6,
+          background: '#ffffff', border: `1px solid ${WT.border}`, borderRadius: WT.rL, boxShadow: WT.shPopout, overflow: 'hidden', padding: 8,
         }}>
           {items.map(it => (
             <button key={it.id} onClick={() => { setOpen(false); onCreate(it.id); }} style={{
-              display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '9px 10px', borderRadius: WT.rM,
+              display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '8px 8px', borderRadius: WT.rM,
               border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: WT.font,
             }} onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
               <span style={{ width: 32, height: 32, borderRadius: WT.rM, background: WT.accentSoft, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><WIcon name={it.icon} size={16} color={WT.accent} /></span>
@@ -335,11 +335,11 @@ function Sidebar({ collapsed, onToggle, date, onSelectDate, onCreate, agendaSel 
   return (
     <aside style={{
       width: w, flex: 'none', background: WT.bg, borderRight: `1px solid ${WT.border}`,
-      display: 'flex', flexDirection: 'column', padding: '14px 12px', gap: 12, transition: 'width .16s', overflow: 'hidden',
+      display: 'flex', flexDirection: 'column', padding: '16px 12px', gap: 12, transition: 'width .16s', overflow: 'hidden',
     }}>
       {collapsed
         ? <WIconButton name="search" title="Buscar" dim={40} style={{ margin: '0 auto' }} />
-        : <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 8, height: 36, padding: '0 12px', borderRadius: WT.rM, border: `1px solid ${WT.border}`, background: '#fff' }}>
+        : <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 8, height: 36, padding: '0 12px', borderRadius: WT.rM, border: `1px solid ${WT.border}`, background: '#ffffff' }}>
             <WIcon name="search" size={15} />
             <input placeholder="Buscar paciente, agendamento…" style={{ border: 'none', outline: 'none', background: 'transparent', font: `${WT.wBody} 13.5px ${WT.font}`, color: WT.fg, flex: 1, minWidth: 0 }} />
           </div>}
@@ -351,16 +351,16 @@ function Sidebar({ collapsed, onToggle, date, onSelectDate, onCreate, agendaSel 
           {/* Status do agendamento — seção colapsável (inicia fechada) */}
           <div style={{ borderTop: `1px solid ${WT.borderSub}`, paddingTop: 12 }}>
             <button onClick={() => setStatusOpen(o => !o)} style={{
-              display: 'flex', alignItems: 'center', gap: 6, width: '100%', border: 'none', background: 'transparent',
-              cursor: 'pointer', padding: '2px 4px', borderRadius: WT.rM, fontFamily: WT.font,
+              display: 'flex', alignItems: 'center', gap: 8, width: '100%', border: 'none', background: 'transparent',
+              cursor: 'pointer', padding: '4px 4px', borderRadius: WT.rM, fontFamily: WT.font,
             }} onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-              <span style={{ flex: 1, textAlign: 'left', fontSize: 11, fontWeight: WT.wEmph, color: WT.fg2, textTransform: 'uppercase', letterSpacing: '.05em' }}>Status do agendamento</span>
+              <span style={{ flex: 1, textAlign: 'left', fontSize: 12, fontWeight: WT.wEmph, color: WT.fg2, textTransform: 'uppercase', letterSpacing: '.05em' }}>Status do agendamento</span>
               <WIcon name={statusOpen ? 'chevron-up' : 'chevron-down'} size={15} color={WT.muted} />
             </button>
             {statusOpen && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingTop: 8 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 8 }}>
                 {LEGEND.map(([k, label]) => (
-                  <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px', fontSize: 13, color: WT.fg2 }}>
+                  <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px', fontSize: 14, color: WT.fg2 }}>
                     <WIcon name={STATUS[k].icon} size={15} color={STATUS[k].fg} strokeWidth={2.2} style={{ flex: 'none' }} />{label}
                   </div>
                 ))}
@@ -371,7 +371,7 @@ function Sidebar({ collapsed, onToggle, date, onSelectDate, onCreate, agendaSel 
           {agendaSel && window.AgendaSidebarPanel && (
             <>
               <div style={{ borderTop: `1px solid ${WT.borderSub}` }} />
-              <AgendaSidebarPanel selected={agendaSel.selected} onAdd={agendaSel.add} onRemove={agendaSel.remove} date={agendaSel.date} />
+              <AgendaSidebarPanel selected={agendaSel.selected} onAdd={agendaSel.add} onRemove={agendaSel.remove} date={agendaSel.date} only={agendaSel.only} />
             </>
           )}
         </div>
@@ -396,22 +396,22 @@ function MiniCalendar({ value, onSelect, compact }) {
   const cell = compact ? 30 : 32;
   return (
     <div style={{ width: '100%', maxWidth: cell * 7 + 8, padding: 8, boxSizing: 'border-box' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
         <select value={m} onChange={e => setView(new Date(y, Number(e.target.value), 1))} title="Mês"
-          style={{ height: 26, borderRadius: WT.rS, border: '1px solid transparent', background: 'transparent', color: WT.fg, font: `${WT.wHead} 14px ${WT.font}`, padding: '0 0 0 2px', cursor: 'pointer', textTransform: 'capitalize' }}>
+          style={{ height: 24, borderRadius: WT.rS, border: '1px solid transparent', background: 'transparent', color: WT.fg, font: `${WT.wHead} 14px ${WT.font}`, padding: '0 0 0 4px', cursor: 'pointer', textTransform: 'capitalize' }}>
           {MONTHS_SHORT.map((mo, i) => <option key={i} value={i}>{mo}</option>)}
         </select>
         <select value={y} onChange={e => setView(new Date(Number(e.target.value), m, 1))} title="Ano"
-          style={{ height: 26, borderRadius: WT.rS, border: '1px solid transparent', background: 'transparent', color: WT.fg, font: `${WT.wHead} 14px ${WT.font}`, padding: '0 0 0 2px', cursor: 'pointer', fontVariantNumeric: 'tabular-nums' }}>
+          style={{ height: 24, borderRadius: WT.rS, border: '1px solid transparent', background: 'transparent', color: WT.fg, font: `${WT.wHead} 14px ${WT.font}`, padding: '0 0 0 4px', cursor: 'pointer', fontVariantNumeric: 'tabular-nums' }}>
           {Array.from({ length: 11 }, (_, i) => y - 5 + i).map(yy => <option key={yy} value={yy}>{yy}</option>)}
         </select>
         <span style={{ flex: 1 }} />
         <WIconButton name="chevron-left" dim={26} onClick={() => setView(new Date(y, m - 1, 1))} />
         <WIconButton name="chevron-right" dim={26} onClick={() => setView(new Date(y, m + 1, 1))} />
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 2 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 4 }}>
         {['S', 'T', 'Q', 'Q', 'S', 'S', 'D'].map((d, i) => (
-          <div key={i} style={{ minWidth: 0, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: WT.wEmph, color: WT.muted }}>{d}</div>
+          <div key={i} style={{ minWidth: 0, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 12, fontWeight: WT.wEmph, color: WT.muted }}>{d}</div>
         ))}
         {cells.map((d, i) => {
           if (d == null) return <div key={i} style={{ minWidth: 0, height: cell }} />;
@@ -431,7 +431,7 @@ function CalCell({ cell, day, isToday, isSel, onClick, disabled, title }) {
     <button onClick={disabled ? undefined : onClick} title={title} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} style={{
       height: cell, minWidth: 0, padding: 0, border: 'none', cursor: disabled ? 'not-allowed' : 'pointer', borderRadius: '50%',
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontFamily: WT.font, fontSize: 13, fontVariantNumeric: 'tabular-nums',
+      fontFamily: WT.font, fontSize: 14, fontVariantNumeric: 'tabular-nums',
       fontWeight: isSel || isToday ? WT.wEmph : WT.wBody,
       background: isSel ? WT.calSelBg : (hover && !disabled ? WT.calHi : 'transparent'),
       color: disabled ? WT.placeholder : (isSel ? WT.calSelFg : (isToday ? WT.calTodayFg : WT.fg)),

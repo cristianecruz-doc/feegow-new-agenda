@@ -87,32 +87,32 @@ function occupancyOf(appts, startMin, endMin, blocks) {
 function ColHeader({ entity, sub, subParts, occupancy, onPick, date }) {
   const icon = entity.kindIcon || 'user-round';
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 8px', minWidth: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', minWidth: 0 }}>
       <WProfileAvatar src={entity.photo} size={30} icon={icon} />
-      <div style={{ flex: '1 1 auto', minWidth: 72 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, minWidth: 0 }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}>
           {(window.PROS || []).some(p => p.id === entity.id)
             /* nome do profissional → perfil no Feegow (nova aba), patch local nº 6 */
             ? <a href={`https://app.feegow.com/main/?P=profissionais&Pers=1&I=${String(entity.id).replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer"
                 title="Abrir perfil do profissional" className="na-pro-link"
-                style={{ fontSize: 14, fontWeight: WT.wEmph, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textDecoration: 'none', textUnderlineOffset: 2, cursor: 'pointer' }}
+                style={{ fontSize: 13, fontWeight: WT.wEmph, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textDecoration: 'none', textUnderlineOffset: 2, cursor: 'pointer' }}
                 onMouseEnter={e => { e.currentTarget.style.textDecoration = 'underline'; }}
                 onMouseLeave={e => { e.currentTarget.style.textDecoration = 'none'; }}>{entity.short || entity.name || entity.label}</a>
-            : <span style={{ fontSize: 14, fontWeight: WT.wEmph, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{entity.short || entity.name || entity.label}</span>}
+            : <span style={{ fontSize: 13, fontWeight: WT.wEmph, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{entity.short || entity.name || entity.label}</span>}
           {entity.doctoralia && <img src={(window.__resources && window.__resources.doctoIcon) || "assets/icon-doctoralia.png"} alt="" title="Profissional integrado à Doctoralia" style={{ width: 14, height: 14, flex: 'none' }} />}
         </div>
         {subParts && subParts.length
           ? <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
               {subParts.filter(p => p.text).map((p, i) => (
-                <span key={i} title={p.text} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, minWidth: 0, fontSize: 12, color: WT.muted }}>
+                <span key={i} title={p.text} style={{ display: 'inline-flex', alignItems: 'center', gap: 3, minWidth: 0, fontSize: 11, color: WT.muted }}>
                   <WIcon name={p.icon} size={11} color={WT.muted} style={{ flex: 'none' }} />
                   <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.text}</span>
                 </span>
               ))}
             </div>
-          : sub && <div style={{ fontSize: 12, color: WT.muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</div>}
+          : sub && <div style={{ fontSize: 11, color: WT.muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</div>}
       </div>
-      <span style={{ display: 'inline-flex', flex: '0 1 auto', minWidth: 0, overflow: 'hidden' }}><WaitlistColPill proId={entity.id} date={date} /></span>
+      <WaitlistColPill proId={entity.id} date={date} />
       {occupancy != null && !window.__mvp && <OccupancyRing pct={occupancy} />}
     </div>
   );
@@ -120,7 +120,7 @@ function ColHeader({ entity, sub, subParts, occupancy, onPick, date }) {
 
 // ---- Ocupação do dia: anel de progresso (quão cheio o dia está) -------------
 function OccupancyRing({ pct, size = 26 }) {
-  const c = pct >= 80 ? WT.danger : pct >= 50 ? '#e2aa00' : WT.successFill;
+  const c = pct >= 80 ? WT.danger : pct >= 50 ? '#c98a00' : WT.successFill;
   const r = (size - 4) / 2, C = 2 * Math.PI * r;
   return (
     <span title={`Dia ${pct}% ocupado`} style={{ flex: 'none', position: 'relative', width: size, height: size, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'help' }}>
@@ -128,7 +128,7 @@ function OccupancyRing({ pct, size = 26 }) {
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={WT.borderSub} strokeWidth={3.5} />
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={c} strokeWidth={3.5} strokeLinecap="round" strokeDasharray={`${C * pct / 100} ${C}`} />
       </svg>
-      <span style={{ fontSize: 12, fontWeight: WT.wXbold, color: c, fontVariantNumeric: 'tabular-nums', letterSpacing: '-.02em' }}>{pct}</span>
+      <span style={{ fontSize: 8.5, fontWeight: WT.wXbold, color: c, fontVariantNumeric: 'tabular-nums', letterSpacing: '-.02em' }}>{pct}</span>
     </span>
   );
 }
@@ -160,14 +160,14 @@ function GradeBandHeader({ g, HEADER_H }) {
   const name = g.label ? `${g.label}${g.room ? ' · ' + roomShort(g.room) : ''}` : (g.room ? `${g.room} · Unidade Centro` : 'Unidade Centro');
   return (
     <div ref={ref} style={{ position: 'absolute', top: -HEADER_H, left: 0, right: 0, height: HEADER_H, display: 'flex', alignItems: 'flex-end', gap: 4, zIndex: 2, pointerEvents: 'none' }}>
-      <span title={`Grade: ${name} · ${g.start}–${g.end}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, maxWidth: g.doctoralia ? '72%' : '100%', height: HEADER_H, padding: '0 8px', background: g.color, borderRadius: `${WT.rS} ${WT.rS} 0 0`, pointerEvents: 'auto' }}>
-        <WIcon name="calendar-check" size={11} color="#ffffff" style={{ flex: 'none', opacity: 0.9 }} />
-        <span style={{ fontSize: 12, fontWeight: WT.wXbold, color: '#ffffff', letterSpacing: '.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
+      <span title={`Grade: ${name} · ${g.start}–${g.end}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, maxWidth: g.doctoralia ? '72%' : '100%', height: HEADER_H, padding: '0 8px', background: g.color, borderRadius: `${WT.rS} ${WT.rS} 0 0`, pointerEvents: 'auto' }}>
+        <WIcon name="calendar-check" size={11} color="#fff" style={{ flex: 'none', opacity: 0.9 }} />
+        <span style={{ fontSize: 11.5, fontWeight: WT.wXbold, color: '#fff', letterSpacing: '.01em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</span>
       </span>
       <span style={{ flex: 1 }} />
       {g.doctoralia && (
         <span title="Disponível em Doctoralia" style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flex: 'none', height: HEADER_H, cursor: 'help', pointerEvents: 'auto', paddingRight: 4 }}>
-          {wide && <span style={{ fontSize: 12, fontWeight: WT.wXbold, color: '#006a59', whiteSpace: 'nowrap' }}>Disponível em Doctoralia</span>}
+          {wide && <span style={{ fontSize: 11, fontWeight: WT.wXbold, color: '#00847e', whiteSpace: 'nowrap' }}>Disponível em Doctoralia</span>}
           <img src={(window.__resources && window.__resources.doctoIcon) || "assets/icon-doctoralia.png"} alt="" style={{ width: 15, height: 15, display: 'block' }} />
         </span>
       )}
@@ -226,13 +226,13 @@ function ColumnTrack({ colId, appts, blocks, startMin, endMin, slotMin, pxPerMin
     >
       {/* fora da grade do profissional = sem disponibilidade (fundo cinza sólido) */}
       {hasCoverage && rangeGaps(coverRanges, startMin, endMin).map(([s, e], i) => (
-        <div key={'ng' + i} title="Sem grade — fora da disponibilidade do profissional" style={{ position: 'absolute', left: 0, right: 0, top: (s - startMin) * pxPerMin, height: (e - s) * pxPerMin, background: '#f3f5f5', zIndex: 0 }} />
+        <div key={'ng' + i} title="Sem grade — fora da disponibilidade do profissional" style={{ position: 'absolute', left: 0, right: 0, top: (s - startMin) * pxPerMin, height: (e - s) * pxPerMin, background: '#eef0f0', zIndex: 0 }} />
       ))}
       {/* faixas com grade — fundo branco + tint da cor da grade e barra lateral */}
       {activeGrades.map((g, i) => {
         const gh = (toMin(g.end) - toMin(g.start)) * pxPerMin;
         return (
-          <div key={'g' + i} title={`${g.label || 'Disponível'} · ${g.start}–${g.end}${g.room ? ' · ' + g.room : ''} · intervalo ${g.slotMin} min`} style={{ position: 'absolute', left: 0, right: 0, top: (toMin(g.start) - startMin) * pxPerMin, height: gh, background: '#ffffff', borderLeft: `3px solid ${g.color}`, borderTop: `2px solid ${g.color}`, zIndex: 0 }} />
+          <div key={'g' + i} title={`${g.label || 'Disponível'} · ${g.start}–${g.end}${g.room ? ' · ' + g.room : ''} · intervalo ${g.slotMin} min`} style={{ position: 'absolute', left: 0, right: 0, top: (toMin(g.start) - startMin) * pxPerMin, height: gh, background: '#fff', borderLeft: `3px solid ${g.color}`, borderTop: `2px solid ${g.color}`, zIndex: 0 }} />
         );
       })}
       {/* rótulos das grades — fora da faixa para ficarem SEMPRE acima de bloqueios/intervalos */}
@@ -274,8 +274,8 @@ function ColumnTrack({ colId, appts, blocks, startMin, endMin, slotMin, pxPerMin
 
       {/* column not bookable for the current filter — muted, no clicks */}
       {freeOnly && !bookable && (
-        <div style={{ position: 'absolute', inset: 0, zIndex: 7, background: 'repeating-linear-gradient(135deg,#ffffff00,#ffffff00 10px,#e8eaea99 10px,#e8eaea99 20px)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: 24 }}>
-          <span style={{ fontSize: 12, fontWeight: WT.wEmph, color: WT.muted, background: '#ffffff', border: `1px solid ${WT.border}`, borderRadius: WT.pill, padding: '4px 8px' }}>Fora do filtro</span>
+        <div style={{ position: 'absolute', inset: 0, zIndex: 7, background: 'repeating-linear-gradient(135deg,#f1f3f300,#f1f3f300 10px,#e8eaea66 10px,#e8eaea66 20px)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: 24 }}>
+          <span style={{ fontSize: 11, fontWeight: WT.wEmph, color: WT.muted, background: '#fff', border: `1px solid ${WT.border}`, borderRadius: WT.pill, padding: '3px 10px' }}>Fora do filtro</span>
         </div>
       )}
 
@@ -283,9 +283,9 @@ function ColumnTrack({ colId, appts, blocks, startMin, endMin, slotMin, pxPerMin
       {draft && draft.colId === colId && (() => {
         const dm = toMin(draft.time); const dh = (draft.dur || slotMin) * pxPerMin;
         return (
-          <div style={{ position: 'absolute', left: 2, right: 2, top: (dm - startMin) * pxPerMin, height: Math.max(dh - 2, 18), zIndex: 8, borderRadius: WT.rM, background: WT.accentSoft, border: `1.5px dashed ${WT.borderAccent}`, boxShadow: '0 1px 4px #00000014', display: 'flex', flexDirection: dh > 34 ? 'column' : 'row', alignItems: dh > 34 ? 'flex-start' : 'center', gap: dh > 34 ? 1 : 6, padding: dh > 34 ? '5px 9px' : '0 9px', overflow: 'hidden', pointerEvents: 'none' }}>
+          <div style={{ position: 'absolute', left: 2, right: 2, top: (dm - startMin) * pxPerMin, height: Math.max(dh - 2, 18), zIndex: 8, borderRadius: WT.rM, background: WT.accentSoft, border: `1.5px dashed ${WT.borderAccent}`, boxShadow: '0 1px 4px #006a5926', display: 'flex', flexDirection: dh > 34 ? 'column' : 'row', alignItems: dh > 34 ? 'flex-start' : 'center', gap: dh > 34 ? 1 : 6, padding: dh > 34 ? '5px 9px' : '0 9px', overflow: 'hidden', pointerEvents: 'none' }}>
             <span style={{ fontSize: 12, fontWeight: WT.wHead, color: WT.accent, whiteSpace: 'nowrap' }}>Novo agendamento</span>
-            <span style={{ fontSize: 12, color: WT.accent, opacity: 0.85, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{draft.time}–{fmtMin(dm + (draft.dur || slotMin))} · {draft.dur || slotMin} min</span>
+            <span style={{ fontSize: 11, color: WT.accent, opacity: 0.85, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>{draft.time}–{fmtMin(dm + (draft.dur || slotMin))} · {draft.dur || slotMin} min</span>
           </div>
         );
       })()}
@@ -299,9 +299,9 @@ function ColumnTrack({ colId, appts, blocks, startMin, endMin, slotMin, pxPerMin
       {dropMin != null && (() => {
         const invalid = rangeBlocked(dropMin, drag.appt.dur || slotMin);
         return (
-          <div style={{ position: 'absolute', left: 2, right: 2, top: (dropMin - startMin) * pxPerMin, height: (drag.appt.dur || slotMin) * pxPerMin - 2, borderRadius: WT.rM, background: invalid ? WT.dangerSoft : WT.accentSoft, border: `1.5px dashed ${invalid ? WT.borderDanger : WT.borderAccent}`, zIndex: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+          <div style={{ position: 'absolute', left: 2, right: 2, top: (dropMin - startMin) * pxPerMin, height: (drag.appt.dur || slotMin) * pxPerMin - 2, borderRadius: WT.rM, background: invalid ? WT.dangerSoft : WT.accentSoft, border: `1.5px dashed ${invalid ? WT.borderDanger : WT.borderAccent}`, zIndex: 5, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5 }}>
             {invalid && <WIcon name="ban" size={12} color={WT.danger} />}
-            <span style={{ fontSize: 12, fontWeight: WT.wEmph, color: invalid ? WT.danger : WT.accent }}>{invalid ? 'Indisponível' : fmtMin(dropMin)}</span>
+            <span style={{ fontSize: 11, fontWeight: WT.wEmph, color: invalid ? WT.danger : WT.accent }}>{invalid ? 'Indisponível' : fmtMin(dropMin)}</span>
           </div>
         );
       })()}
@@ -330,8 +330,7 @@ function ColumnTrack({ colId, appts, blocks, startMin, endMin, slotMin, pxPerMin
 }
 
 // ---- Shared column grid -----------------------------------------------------
-// Previous prototype grid, kept for reference only (not rendered). /watson uses FCGrid.
-function ColumnGridLegacy({ columns, startMin, endMin, slotMin, pxPerMin, zoom = 1, cardStyle, freeOnly, dateForToday, showPro,
+function ColumnGrid({ columns, startMin, endMin, slotMin, pxPerMin, zoom = 1, cardStyle, freeOnly, dateForToday, showPro,
   onSlotClick, onCardOpen, onBlockOpen, onBlockPick, draft, drag, colMinWidth = 200, headerRender }) {
   const gutterW = 56;
   const colW = Math.round(colMinWidth * Math.max(0.7, Math.min(1.2, zoom)));
@@ -363,8 +362,8 @@ function ColumnGridLegacy({ columns, startMin, endMin, slotMin, pxPerMin, zoom =
           <div style={{ width: gutterW, flex: 'none', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', paddingBottom: 4 }}>
             {(expanded || firstContent != null) && trimFull > startMin && (
               <button onClick={() => setExpanded(v => !v)} title={expanded ? `Ocultar horários vazios (${fmtMin(startMin)}–${fmtMin(trimFull)})` : `Mostrar horários anteriores (${fmtMin(startMin)}–${fmtMin(trimFull)})`}
-                style={{ display: 'inline-flex', alignItems: 'center', gap: 4, height: 20, padding: '0 8px', borderRadius: WT.pill, border: `1px solid ${WT.border}`, background: '#ffffff', color: WT.muted, fontFamily: WT.font, fontSize: 12, cursor: 'pointer', fontVariantNumeric: 'tabular-nums' }}
-                onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = '#ffffff'}>
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 3, height: 20, padding: '0 6px', borderRadius: WT.pill, border: `1px solid ${WT.border}`, background: '#fff', color: WT.muted, fontFamily: WT.font, fontSize: 10.5, cursor: 'pointer', fontVariantNumeric: 'tabular-nums' }}
+                onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = '#fff'}>
                 <WIcon name={expanded ? 'chevron-down' : 'chevron-up'} size={11} color={WT.muted} />{expanded ? fmtMin(trimFull) : fmtMin(startMin)}
               </button>
             )}
@@ -380,7 +379,7 @@ function ColumnGridLegacy({ columns, startMin, endMin, slotMin, pxPerMin, zoom =
           {/* time gutter */}
           <div style={{ width: gutterW, flex: 'none', position: 'relative', height: (endMin - trimStart) * pxPerMin }}>
             {hours.map(h => (
-              <div key={h} style={{ position: 'absolute', top: (h - trimStart) * pxPerMin - 7, right: 8, fontSize: 12, color: WT.muted, fontVariantNumeric: 'tabular-nums' }}>{fmtMin(h)}</div>
+              <div key={h} style={{ position: 'absolute', top: (h - trimStart) * pxPerMin - 7, right: 8, fontSize: 11, color: WT.muted, fontVariantNumeric: 'tabular-nums' }}>{fmtMin(h)}</div>
             ))}
           </div>
           {columns.map((c, i) => (
@@ -396,16 +395,13 @@ function ColumnGridLegacy({ columns, startMin, endMin, slotMin, pxPerMin, zoom =
   );
 }
 
-// All time-grid views render on FullCalendar (fc-grid.jsx)
-function ColumnGrid(props) { return <FCGrid {...props} />; }
-
 // ---- Empty state ------------------------------------------------------------
 function EmptyState({ icon, title, hint }) {
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, color: WT.muted }}>
       <div style={{ width: 56, height: 56, borderRadius: '50%', background: WT.inset, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><WIcon name={icon} size={26} color={WT.muted} /></div>
-      <div style={{ fontSize: 16, fontWeight: WT.wEmph, color: WT.fg2 }}>{title}</div>
-      {hint && <div style={{ fontSize: 14 }}>{hint}</div>}
+      <div style={{ fontSize: 15, fontWeight: WT.wEmph, color: WT.fg2 }}>{title}</div>
+      {hint && <div style={{ fontSize: 13 }}>{hint}</div>}
     </div>
   );
 }
@@ -424,8 +420,7 @@ function getGridConf(state) {
   const endMin = toMin(state.timeEnd || '20:00');
   const d = (!state.density || state.density === 'auto') ? autoDensity() : state.density;
   const zoom = state.zoom || 1;
-  // production: 60 px per 30-min row at 100 % (2 px/min); density keeps the prototype's three steps
-  const pxPerMin = { compact: 2, normal: 2.5, comfortable: 3 }[d] * zoom;
+  const pxPerMin = { compact: 2.1, normal: 2.6, comfortable: 3.15 }[d] * zoom;
   return { startMin, endMin, slotMin: 5, pxPerMin, zoom };
 }
 
@@ -444,20 +439,6 @@ function colBookable(col, f, date) {
   return true;
 }
 
-// Equipamentos como agendas em Dia/Semana. Pelo FILTRO (viaFilter), marcar o primeiro equipamento deixa
-// só as agendas de equipamento na tela (guarda os profissionais que estavam marcados); desmarcar o último
-// devolve os profissionais. Pela lista "Agendas" da barra lateral, o equipamento só entra/sai da seleção.
-function equipAgendasPatch(s, nextIds, viaFilter) {
-  const ex = s.extraResources || [];
-  const cur = ex.filter(r => r.kind === 'equip').map(r => r.id);
-  const patch = { extraResources: [...ex.filter(r => r.kind !== 'equip'), ...nextIds.map(id => ({ kind: 'equip', id }))] };
-  if (viaFilter && !cur.length && nextIds.length) { patch.prosBeforeEquip = { v: s.filters.pros }; patch.filters = { ...s.filters, pros: [] }; }
-  if (cur.length && !nextIds.length && s.prosBeforeEquip) {
-    if ((s.filters.pros || []).length === 0 && s.filters.pros != null) patch.filters = { ...s.filters, pros: s.prosBeforeEquip.v };
-    patch.prosBeforeEquip = null;
-  }
-  return patch;
-}
 // shared agenda selection (Dia + Semana): profissionais (filters.pros) + extraResources
 function agendaSelection(state, set) {
   const allPros = PROS.map(p => p.id);
@@ -470,21 +451,8 @@ function agendaSelection(state, set) {
     : set(s => ({ extraResources: [...(s.extraResources || []), res] }));
   const remove = res => res.kind === 'pro'
     ? set(s => ({ filters: { ...s.filters, pros: (s.filters.pros == null ? allPros : s.filters.pros).filter(id => id !== res.id) } }))
-    : res.kind === 'equip'
-      ? set(s => equipAgendasPatch(s, (s.extraResources || []).filter(r => r.kind === 'equip' && r.id !== res.id).map(r => r.id), false))
-      : set(s => ({ extraResources: (s.extraResources || []).filter(r => !(r.kind === res.kind && r.id === res.id)) }));
+    : set(s => ({ extraResources: (s.extraResources || []).filter(r => !(r.kind === res.kind && r.id === res.id)) }));
   return { selected, add, remove, allPros, proIds, date: state.date };
-}
-
-// Visão de Equipamentos: mesma lista "Agendas" da barra lateral, só com equipamentos.
-// equipResources: null = todos os equipamentos (padrão); array (mesmo vazio) = seleção explícita.
-function equipSelection(state, set) {
-  const DEF = EQUIP.map(e => ({ kind: 'equip', id: e.id }));
-  const cur = s => (s.equipResources == null ? DEF : s.equipResources);
-  const selected = cur(state);
-  const add = res => set(s => ({ equipResources: [...cur(s).filter(r => r.id !== res.id), res] }));
-  const remove = res => set(s => ({ equipResources: cur(s).filter(r => !(r.kind === res.kind && r.id === res.id)) }));
-  return { selected, add, remove, date: state.date, only: ['equip'] };
 }
 
 // Dia = multi-resource view (profissionais + equipamentos + salas em colunas)
@@ -547,9 +515,9 @@ function WeekView({ state, set, appts, blocks, drag, onSlotClick, onCardOpen, on
       {columns.length === 0
         ? <EmptyState icon="layout-grid" title="Nenhuma agenda selecionada" hint="Use “Adicionar agenda” para incluir profissionais, equipamentos ou salas." />
         : <div style={{ flex: 1, minHeight: 0 }}>
-            <ColumnGrid mode="week" columns={columns} {...conf} cardStyle={state.cardStyle} freeOnly={hf} dateForToday={TODAY} showPro={showPro}
+            <ColumnGrid columns={columns} {...conf} cardStyle={state.cardStyle} freeOnly={hf} dateForToday={TODAY} showPro={showPro}
               onSlotClick={onSlotClick} onCardOpen={onCardOpen} onBlockOpen={onBlockOpen} onBlockPick={onBlockPick} draft={draft} drag={drag} colMinWidth={state.weekHideWeekend ? 170 : 150}
-              headerRender={c => <div style={{ padding: '8px', textAlign: 'center', textTransform: 'capitalize' }}><div style={{ fontSize: 14, fontWeight: WT.wEmph, color: c.date === TODAY ? WT.accent : WT.fg }}>{c.entity.label}</div><div style={{ fontSize: 12, color: WT.muted }}>{c.sub}</div></div>} />
+              headerRender={c => <div style={{ padding: '10px', textAlign: 'center', textTransform: 'capitalize' }}><div style={{ fontSize: 13, fontWeight: WT.wEmph, color: c.date === TODAY ? WT.accent : WT.fg }}>{c.entity.label}</div><div style={{ fontSize: 11, color: WT.muted }}>{c.sub}</div></div>} />
           </div>}
     </div>
   );
@@ -587,7 +555,7 @@ function ResourcePicker({ selected, onToggle, onClose, anchorRect, only, date })
   const showRooms = !only || only.includes('room');
   const searchPlaceholder = (only && only.length === 1 && only[0] === 'equip') ? 'Buscar equipamento…'
     : (only && only.length === 1 && only[0] === 'room') ? 'Buscar sala / consultório…'
-    : 'Buscar profissional, equipamento, sala, especialidade…';
+    : 'Buscar profissional, sala, especialidade, procedimento…';
   const [q, setQ] = React.useState('');
   const ql = q.trim().toLowerCase();
   // procedimentos que cada profissional oferece (pela grade) → permite buscar por procedimento
@@ -612,58 +580,51 @@ function ResourcePicker({ selected, onToggle, onClose, anchorRect, only, date })
   const toAdd = found.filter(r => !has(r.kind, r.id));
   const total = fPros.length + fEquip.length + fRooms.length;
 
-  const [morePros, setMorePros] = React.useState(false);
-  const Group = ({ title, items: allItems, kind }) => {
-    if (allItems.length === 0) return null;
-    // profissionais: marcados primeiro + os 5 primeiros; o resto em "Mostrar mais" ou pela busca,
-    // para os grupos seguintes (Equipamentos, Salas) aparecerem sem rolar a lista inteira
-    const capped = kind === 'pro' && !ql && !morePros && allItems.length > 5;
-    const items = capped ? [...allItems.filter(it => has(kind, it.id)), ...allItems.filter(it => !has(kind, it.id))].slice(0, Math.max(5, allItems.filter(it => has(kind, it.id)).length)) : allItems;
-    const hidden = allItems.length - items.length;
+  const Group = ({ title, items, kind }) => {
+    if (items.length === 0) return null;
     const allOn = items.every(it => has(kind, it.id));
     const toggleAll = () => items.forEach(it => { if (has(kind, it.id) === allOn) onToggle({ kind, id: it.id }); });
     return (
-    <div style={{ padding: '8px 0' }}>
+    <div style={{ padding: '6px 0' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 12px' }}>
-        <span style={{ flex: 1, fontSize: 12, fontWeight: WT.wEmph, color: WT.muted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{title}</span>
+        <span style={{ flex: 1, fontSize: 11, fontWeight: WT.wEmph, color: WT.muted, textTransform: 'uppercase', letterSpacing: '.05em' }}>{title}</span>
         <button onClick={toggleAll} style={{ background: 'none', border: 'none', color: WT.accent, fontSize: 12, fontWeight: WT.wEmph, cursor: 'pointer', fontFamily: WT.font, padding: 0 }}>{allOn ? 'Limpar' : 'Selecionar todos'}</button>
       </div>
       {items.map(it => { const on = has(kind, it.id); const subtitle = kind === 'pro' ? specLabel(it) : it.spec; return (
-        <button key={it.id} onClick={() => onToggle({ kind, id: it.id })} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '8px 12px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: WT.font }}
+        <button key={it.id} onClick={() => onToggle({ kind, id: it.id })} style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '7px 12px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: WT.font }}
           onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-          <span style={{ width: 16, height: 16, borderRadius: WT.rS, flex: 'none', border: `1.5px solid ${on ? WT.accentFill : WT.borderHover}`, background: on ? WT.accentFill : '#ffffff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{on && <WIcon name="check" size={12} color="#ffffff" strokeWidth={3} />}</span>
+          <span style={{ width: 16, height: 16, borderRadius: WT.rS, flex: 'none', border: `1.5px solid ${on ? WT.accentFill : WT.borderHover}`, background: on ? WT.accentFill : '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{on && <WIcon name="check" size={12} color="#fff" strokeWidth={3} />}</span>
           <WProfileAvatar src={it.photo} size={24} icon={kind === 'pro' ? 'user-round' : kind === 'equip' ? 'activity' : 'door-open'} />
-          <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 14, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.short || it.name}</span><span style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: WT.muted, minWidth: 0 }}><WIcon name={kind === 'pro' ? 'stethoscope' : 'tag'} size={10} color={WT.muted} style={{ flex: 'none' }} /><span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{subtitle}</span></span></span>
+          <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 13, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.short || it.name}</span><span style={{ display: 'flex', alignItems: 'center', gap: 3, fontSize: 11, color: WT.muted, minWidth: 0 }}><WIcon name={kind === 'pro' ? 'stethoscope' : 'tag'} size={10} color={WT.muted} style={{ flex: 'none' }} /><span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{subtitle}</span></span></span>
         </button>
       ); })}
-      {hidden > 0 && <button onClick={() => setMorePros(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, margin: '4px 12px', padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', fontFamily: WT.font, fontSize: 12, fontWeight: WT.wEmph, color: WT.accent }}><WIcon name="chevron-down" size={13} color={WT.accent} />Mostrar mais ({hidden})</button>}
     </div>
   );
   };
   return (
     <WPopover anchorRect={anchorRect} onClose={onClose} width={300}>
-      <div style={{ padding: 8, borderBottom: `1px solid ${WT.borderSub}` }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, height: 38, padding: '0 8px', borderRadius: WT.rM, border: `1px solid ${WT.border}`, background: '#ffffff' }}>
+      <div style={{ padding: 10, borderBottom: `1px solid ${WT.borderSub}` }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, height: 38, padding: '0 10px', borderRadius: WT.rM, border: `1px solid ${WT.border}`, background: '#fff' }}>
           <WIcon name="search" size={16} />
           <input autoFocus value={q} placeholder={searchPlaceholder}
             onChange={e => setQ(e.target.value)}
             style={{ border: 'none', outline: 'none', font: `${WT.wBody} 13px ${WT.font}`, flex: 1, background: 'transparent', color: WT.fg, minWidth: 0 }} />
-          {q && <button onClick={() => setQ('')} style={{ display: 'inline-flex', border: 'none', background: 'transparent', cursor: 'pointer', padding: 4, color: WT.muted }}><WIcon name="x" size={14} /></button>}
+          {q && <button onClick={() => setQ('')} style={{ display: 'inline-flex', border: 'none', background: 'transparent', cursor: 'pointer', padding: 2, color: WT.muted }}><WIcon name="x" size={14} /></button>}
         </div>
         {ql && toAdd.length > 0 && (
-          <button onClick={() => toAdd.forEach(r => onToggle(r))} style={{ marginTop: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: 32, borderRadius: WT.rM, border: `1px solid ${WT.borderAccent}`, background: WT.accentSoft, cursor: 'pointer', fontFamily: WT.font, fontSize: 14, fontWeight: WT.wEmph, color: WT.accent }}>
+          <button onClick={() => toAdd.forEach(r => onToggle(r))} style={{ marginTop: 8, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', height: 34, borderRadius: WT.rM, border: `1px solid ${WT.borderAccent}`, background: WT.accentSoft, cursor: 'pointer', fontFamily: WT.font, fontSize: 13, fontWeight: WT.wEmph, color: WT.accent }}>
             <WIcon name="check-check" size={15} color={WT.accent} />Marcar todos os encontrados ({toAdd.length})
           </button>
         )}
       </div>
       <div style={{ maxHeight: 380, overflow: 'auto' }}>
         {total === 0 && fUnits.length === 0
-          ? <div style={{ padding: 24, textAlign: 'center', fontSize: 14, color: WT.muted }}>Nenhuma agenda encontrada para “{q}”.</div>
+          ? <div style={{ padding: 20, textAlign: 'center', fontSize: 13, color: WT.muted }}>Nenhuma agenda encontrada para “{q}”.</div>
           : <>
               {fUnits.length > 0 && (
-                <div style={{ padding: '8px 0' }}>
+                <div style={{ padding: '6px 0' }}>
                   <div style={{ padding: '4px 12px' }}>
-                    <span style={{ fontSize: 12, fontWeight: WT.wEmph, color: WT.muted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Unidades</span>
+                    <span style={{ fontSize: 11, fontWeight: WT.wEmph, color: WT.muted, textTransform: 'uppercase', letterSpacing: '.05em' }}>Unidades</span>
                   </div>
                   {fUnits.map(u => {
                     const ids = u.pros.map(p => p.id);
@@ -671,11 +632,11 @@ function ResourcePicker({ selected, onToggle, onClose, anchorRect, only, date })
                     const someOn = ids.some(id => has('pro', id));
                     const toggleUnit = () => u.pros.forEach(p => { const on = has('pro', p.id); if (allOn ? on : !on) onToggle({ kind: 'pro', id: p.id }); });
                     return (
-                      <button key={u.id} onClick={toggleUnit} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '8px 12px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: WT.font }}
+                      <button key={u.id} onClick={toggleUnit} style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '7px 12px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: WT.font }}
                         onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-                        <span style={{ width: 16, height: 16, borderRadius: WT.rS, flex: 'none', border: `1.5px solid ${allOn || someOn ? WT.accentFill : WT.borderHover}`, background: allOn ? WT.accentFill : (someOn ? WT.accentSoft : '#ffffff'), display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{allOn ? <WIcon name="check" size={12} color="#ffffff" strokeWidth={3} /> : someOn ? <span style={{ width: 8, height: 2, borderRadius: 1, background: WT.accentFill }} /> : null}</span>
+                        <span style={{ width: 16, height: 16, borderRadius: WT.rS, flex: 'none', border: `1.5px solid ${allOn || someOn ? WT.accentFill : WT.borderHover}`, background: allOn ? WT.accentFill : (someOn ? WT.accentSoft : '#fff'), display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>{allOn ? <WIcon name="check" size={12} color="#fff" strokeWidth={3} /> : someOn ? <span style={{ width: 8, height: 2, borderRadius: 1, background: WT.accentFill }} /> : null}</span>
                         <span style={{ width: 24, height: 24, borderRadius: WT.rS, flex: 'none', background: WT.accentSoft, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><WIcon name="building-2" size={14} color={WT.accent} /></span>
-                        <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 14, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{u.name}</span><span style={{ display: 'block', fontSize: 12, color: WT.muted }}>{u.pros.length} profissional(is) hoje</span></span>
+                        <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 13, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{u.name}</span><span style={{ display: 'block', fontSize: 11, color: WT.muted }}>{u.pros.length} profissional(is) hoje</span></span>
                       </button>
                     );
                   })}
@@ -701,13 +662,13 @@ function ResourceBar({ selected, onAdd, onRemove, trailing, only, addLabel, date
     <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px', borderBottom: `1px solid ${WT.borderSub}`, background: WT.raised, flex: 'none', flexWrap: 'wrap' }}>
       <span style={{ fontSize: 12, fontWeight: WT.wEmph, color: WT.fg2, marginRight: 2 }}>Agendas:</span>
       {selected.map(res => { const m = resourceMeta(res); if (!m) return null; const icon = res.kind === 'pro' ? 'user-round' : res.kind === 'equip' ? 'activity' : 'door-open'; return (
-        <span key={res.kind + res.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, height: 32, padding: '0 8px 0 8px', borderRadius: WT.pill, border: `1px solid ${WT.border}`, background: '#ffffff', fontSize: 14, color: WT.fg }}>
+        <span key={res.kind + res.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 28, padding: '0 6px 0 10px', borderRadius: WT.pill, border: `1px solid ${WT.border}`, background: '#fff', fontSize: 13, color: WT.fg }}>
           <WIcon name={icon} size={13} color={m.color || WT.muted} />
           {m.short || m.name}
           <button onClick={() => onRemove(res)} title="Remover" style={{ width: 18, height: 18, borderRadius: '50%', border: 'none', background: 'transparent', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}><WIcon name="x" size={12} color={WT.muted} /></button>
         </span>
       ); })}
-      <button onClick={e => setPick(e.currentTarget.getBoundingClientRect())} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, height: 32, padding: '0 12px', borderRadius: WT.pill, border: `1px dashed ${WT.borderHover}`, background: 'transparent', cursor: 'pointer', fontFamily: WT.font, fontSize: 14, fontWeight: WT.wEmph, color: WT.accent }}>
+      <button onClick={e => setPick(e.currentTarget.getBoundingClientRect())} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 28, padding: '0 12px', borderRadius: WT.pill, border: `1px dashed ${WT.borderHover}`, background: 'transparent', cursor: 'pointer', fontFamily: WT.font, fontSize: 13, fontWeight: WT.wEmph, color: WT.accent }}>
         <WIcon name="plus" size={14} color={WT.accent} /> {addText}
       </button>
       {pick && <ResourcePicker selected={selected} anchorRect={pick} only={only} date={date} onClose={() => setPick(null)} onToggle={res => (selected.some(r => r.kind === res.kind && r.id === res.id) ? onRemove(res) : onAdd(res))} />}
@@ -717,27 +678,27 @@ function ResourceBar({ selected, onAdd, onRemove, trailing, only, addLabel, date
 }
 
 // vertical agenda selector for the sidebar (mesma seleção do ResourceBar, layout empilhado)
-function AgendaSidebarPanel({ selected, onAdd, onRemove, date, only }) {
+function AgendaSidebarPanel({ selected, onAdd, onRemove, date }) {
   const [pick, setPick] = React.useState(null);
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0 4px' }}>
-        <span style={{ flex: 1, fontSize: 12, fontWeight: WT.wEmph, color: WT.fg2, textTransform: 'uppercase', letterSpacing: '.05em' }}>Agendas</span>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 4px' }}>
+        <span style={{ flex: 1, fontSize: 11, fontWeight: WT.wEmph, color: WT.fg2, textTransform: 'uppercase', letterSpacing: '.05em' }}>Agendas</span>
         {selected.length > 0 && <WBadge type="neutral">{selected.length}</WBadge>}
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 216, overflow: 'auto', margin: '0 -2px', padding: '0 4px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 216, overflow: 'auto', margin: '0 -2px', padding: '0 2px' }}>
         {selected.map(res => { const m = resourceMeta(res); if (!m) return null; const icon = res.kind === 'pro' ? 'user-round' : res.kind === 'equip' ? 'activity' : 'door-open'; return (
-          <div key={res.kind + res.id} style={{ display: 'flex', alignItems: 'center', gap: 8, height: 32, padding: '0 4px 0 8px', borderRadius: WT.rM, border: `1px solid ${WT.border}`, background: '#ffffff', fontSize: 14, color: WT.fg }}>
+          <div key={res.kind + res.id} style={{ display: 'flex', alignItems: 'center', gap: 8, height: 34, padding: '0 4px 0 10px', borderRadius: WT.rM, border: `1px solid ${WT.border}`, background: '#fff', fontSize: 13, color: WT.fg }}>
             <WIcon name={icon} size={14} color={m.color || WT.muted} />
             <span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.short || m.name}</span>
-            <button onClick={() => onRemove(res)} title="Remover" style={{ width: 22, height: 24, borderRadius: WT.rS, border: 'none', background: 'transparent', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }} onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}><WIcon name="x" size={13} color={WT.muted} /></button>
+            <button onClick={() => onRemove(res)} title="Remover" style={{ width: 22, height: 22, borderRadius: WT.rS, border: 'none', background: 'transparent', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }} onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}><WIcon name="x" size={13} color={WT.muted} /></button>
           </div>
         ); })}
       </div>
-      <button onClick={e => setPick(e.currentTarget.getBoundingClientRect())} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', height: 32, borderRadius: WT.rM, border: `1px dashed ${WT.borderHover}`, background: 'transparent', cursor: 'pointer', fontFamily: WT.font, fontSize: 14, fontWeight: WT.wEmph, color: WT.accent }}>
+      <button onClick={e => setPick(e.currentTarget.getBoundingClientRect())} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', height: 34, borderRadius: WT.rM, border: `1px dashed ${WT.borderHover}`, background: 'transparent', cursor: 'pointer', fontFamily: WT.font, fontSize: 13, fontWeight: WT.wEmph, color: WT.accent }}>
         <WIcon name="plus" size={14} color={WT.accent} /> Adicionar agenda
       </button>
-      {pick && <ResourcePicker selected={selected} anchorRect={pick} date={date} only={only} onClose={() => setPick(null)} onToggle={res => (selected.some(r => r.kind === res.kind && r.id === res.id) ? onRemove(res) : onAdd(res))} />}
+      {pick && <ResourcePicker selected={selected} anchorRect={pick} date={date} onClose={() => setPick(null)} onToggle={res => (selected.some(r => r.kind === res.kind && r.id === res.id) ? onRemove(res) : onAdd(res))} />}
     </div>
   );
 }
@@ -777,8 +738,10 @@ function MultipleView({ state, set, appts, blocks, drag, onSlotClick, onCardOpen
 function EquipmentView({ state, set, appts, blocks, drag, onSlotClick, onCardOpen, onBlockOpen, onBlockPick, draft }) {
   const conf = getGridConf(state);
   const hf = state.freeOnly; // realce de horários livres só quando "Somente horários livres" estiver ativo
-  // equipamentos são agendas: a seleção fica na lista "Agendas" da barra lateral, como a dos profissionais
-  const { selected, add, remove } = equipSelection(state, set);
+  const DEF = EQUIP.map(e => ({ kind: 'equip', id: e.id }));
+  const selected = (state.equipResources && state.equipResources.length) ? state.equipResources : DEF;
+  const add = res => set(s => ({ equipResources: [...((s.equipResources && s.equipResources.length) ? s.equipResources : DEF), res] }));
+  const remove = res => set(s => ({ equipResources: ((s.equipResources && s.equipResources.length) ? s.equipResources : DEF).filter(r => !(r.kind === res.kind && r.id === res.id)) }));
   const columns = selected.map(res => {
     const e = EQUIP.find(x => x.id === res.id); if (!e) return null;
     const ca = appts.filter(a => a.date === state.date && a.equip === e.id);
@@ -787,10 +750,10 @@ function EquipmentView({ state, set, appts, blocks, drag, onSlotClick, onCardOpe
   }).filter(Boolean);
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      {state.agendasPlacement !== 'sidebar' && <ResourceBar selected={selected} onAdd={add} onRemove={remove} only={['equip']} />}
+      <ResourceBar selected={selected} onAdd={add} onRemove={remove} only={['equip']} />
       <div style={{ flex: 1, minHeight: 0 }}>
         {columns.length === 0
-          ? <EmptyState icon="activity" title="Nenhum equipamento selecionado" hint="Use “Adicionar agenda” para incluir equipamentos na visualização." />
+          ? <EmptyState icon="activity" title="Nenhum equipamento selecionado" hint="Use “Adicionar equipamento” para incluir aparelhos na visualização." />
           : <ColumnGrid columns={columns} {...conf} cardStyle={state.cardStyle} freeOnly={hf} dateForToday={state.date === TODAY ? state.date : null}
               onSlotClick={onSlotClick} onCardOpen={onCardOpen} onBlockOpen={onBlockOpen} onBlockPick={onBlockPick} draft={draft} drag={drag} colMinWidth={240} />}
       </div>
@@ -828,12 +791,12 @@ function ProgRow({ a }) {
   const st = STATUS[a.status] || STATUS.marcado;
   const pro = PROS.find(p => p.id === a.pro) || {};
   const pt = patientById(a.pt) || { name: a._patientName || 'Paciente' };
-  const isRet = apptIsRet(a);
+  const isRet = (a.procs && a.procs.length ? a.procs : [a.proc]).includes('retorno');
   const online = _pseed ? false : false;
   const valor = a.plano ? a.conv : (a.price ? brl(a.price) : 'Particular');
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', minWidth: 0 }}>
-      <span style={{ width: 116, flex: 'none', fontSize: 14, color: WT.fg2, fontVariantNumeric: 'tabular-nums' }}>{a.start}–{fmtMin(toMin(a.start) + (a.dur || 30))}</span>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '7px 0', minWidth: 0 }}>
+      <span style={{ width: 116, flex: 'none', fontSize: 13, color: WT.fg2, fontVariantNumeric: 'tabular-nums' }}>{a.start}–{fmtMin(toMin(a.start) + (a.dur || 30))}</span>
       <StatusSmartTag a={a} size="s" />
       <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
         <span style={{ fontSize: 14, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 'none', maxWidth: '55%' }}>
@@ -841,143 +804,105 @@ function ProgRow({ a }) {
         </span>
         <ProcTag a={a} />
       </span>
-      <span style={{ flex: 'none', fontSize: 12, color: WT.muted, whiteSpace: 'nowrap' }}>{valor}</span>
+      <span style={{ flex: 'none', fontSize: 12.5, color: WT.muted, whiteSpace: 'nowrap' }}>{valor}</span>
     </div>
   );
 }
-// Not in production: the production embed installs only timegrid + resource-timegrid.
-// These two views run on FullCalendar's free plugins (list, dayGrid) — Cris, 2026-11-13.
-function NotInProdBadge() {
-  return <span title="O app de produção (FullCalendar) só tem as visões Dia e Semana. Esta visão usa um plugin gratuito do FullCalendar que ainda não está instalado em produção."><WBadge type="warning" icon="info">Não está em produção</WBadge></span>;
+function ProgDay({ d, items }) {
+  const dt = parseISO(d);
+  const isToday = d === TODAY;
+  return (
+    <div style={{ display: 'flex', gap: 16, padding: '14px 0', borderTop: `1px solid ${WT.borderSub}` }}>
+      <div style={{ width: 60, flex: 'none' }}>
+        <div style={{ width: 34, height: 34, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: WT.wHead, fontVariantNumeric: 'tabular-nums', background: isToday ? WT.calSelBg : 'transparent', color: isToday ? WT.calSelFg : WT.fg }}>{dt.getDate()}</div>
+        <div style={{ fontSize: 11, color: WT.muted, textTransform: 'uppercase', letterSpacing: '.04em', marginTop: 3, textAlign: 'center' }}>{WEEKDAYS[dt.getDay()]}</div>
+      </div>
+      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        {items.map(a => <ProgRow key={a.id} a={a} />)}
+      </div>
+    </div>
+  );
 }
-
-// small FullCalendar host for the list / dayGrid views
-function FCSimple({ options, deps }) {
-  const host = React.useRef(null); const cal = React.useRef(null);
-  const nodes = useNodeCache();
-  const live = React.useRef(options); live.current = options;
-  // fresh closures on every update so FullCalendar re-runs the content hooks
-  const hooks = () => {
-    const o = live.current; const h = {};
-    if (o.eventContent) h.eventContent = arg => { const n = nodes.get('e:' + arg.event.id); n.root.render(live.current.eventContent(arg)); return { domNodes: [n.el] }; };
-    if (o.dayCellContent) h.dayCellContent = arg => { const n = nodes.get('c:' + isoDate(arg.date)); n.root.render(live.current.dayCellContent(arg)); return { domNodes: [n.el] }; };
-    if (o.dayHeaderContent) h.dayHeaderContent = arg => { const n = nodes.get('h:' + (arg.view.type.startsWith('dayGrid') ? arg.dow : isoDate(arg.date))); n.root.render(live.current.dayHeaderContent(arg)); return { domNodes: [n.el] }; };
-    if (o.noEventsContent) h.noEventsContent = () => { const n = nodes.get('none'); n.root.render(live.current.noEventsContent()); return { domNodes: [n.el] }; };
-    return h;
-  };
-  React.useEffect(() => {
-    const o = live.current;
-    const c = new FullCalendar.Calendar(host.current, {
-      schedulerLicenseKey: FC_LICENSE, locale: 'pt-br', headerToolbar: false, height: '100%', ...o.base, ...hooks(),
-      dateClick: info => live.current.dateClick && live.current.dateClick(info),
-    });
-    cal.current = c; c.render();
-    return () => { c.destroy(); cal.current = null; };
-  }, []);
-  React.useEffect(() => {
-    const c = cal.current; if (!c) return; const o = live.current;
-    c.batchRendering(() => {
-      c.gotoDate(o.date);
-      Object.entries(hooks()).forEach(([k, v]) => c.setOption(k, v));
-      c.removeAllEventSources();
-      if (o.events) c.addEventSource(o.events);
-    });
-  }, deps);
-  return <div ref={host} className="na-fc na-fc-simple" style={{ height: '100%' }} />;
-}
-
 function ProgramacaoView({ state, set, appts }) {
   const start = state.date;
   const proSet = new Set(visiblePros(state.filters).map(p => p.id));
   const days = Array.from({ length: 21 }, (_, i) => dateUtil.addDays(start, i));
-  const daySet = new Set(days);
-  const items = (appts || []).filter(a => daySet.has(a.date) && a.status !== 'cancelado' && !a.deleted && proSet.has(a.pro));
-  const events = items.map(a => ({ id: a.id, start: `${a.date}T${a.start}:00`, end: fcDT(a.date, toMin(a.start) + (a.dur || 30)), extendedProps: { a } }));
-  const sig = items.map(a => a.id + a.status + a.start + a.date).join('|');
+  const byDay = days.map(d => ({ d, items: (appts || []).filter(a => a.date === d && a.status !== 'cancelado' && !a.deleted && proSet.has(a.pro)).sort((x, y) => toMin(x.start) - toMin(y.start)) })).filter(g => g.items.length);
+  const total = byDay.reduce((s, g) => s + g.items.length, 0);
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: WT.raised }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 24px', borderBottom: `1px solid ${WT.borderSub}`, background: WT.raised, flex: 'none' }}>
-        <WIcon name="list" size={20} color={WT.accent} />
-        <span style={{ fontSize: 16, fontWeight: WT.wHead, color: WT.fg }}>Programação</span>
-        <span style={{ fontSize: 14, color: WT.fg2 }}>a partir de {fmtLongDate(start)} · {items.length} agendamentos</span>
-        <NotInProdBadge />
+    <div style={{ height: '100%', overflow: 'auto', background: WT.raised }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 20px', borderBottom: `1px solid ${WT.borderSub}`, position: 'sticky', top: 0, background: WT.raised, zIndex: 2 }}>
+        <WIcon name="list" size={18} color={WT.accent} />
+        <span style={{ fontSize: 15, fontWeight: WT.wHead, color: WT.fg }}>Programação</span>
+        <span style={{ fontSize: 13, color: WT.muted }}>a partir de {fmtLongDate(start)} · {total} agendamentos</span>
         <span style={{ flex: 1 }} />
         <WButton variant="default" leadingIcon="printer" label="Imprimir" onClick={() => window.print()} />
       </div>
-      <div data-print-area style={{ flex: 1, minHeight: 0, padding: '0 24px' }}>
+      <div data-print-area style={{ padding: '0 20px 40px' }}>
         <div data-print-only style={{ display: 'none', padding: '12px 0', fontSize: 18, fontWeight: WT.wHead }}>Programação — {fmtLongDate(start)}</div>
-        <FCSimple deps={[start, sig]} options={{
-          date: start, events,
-          base: { initialView: 'naList21', initialDate: start, views: { naList21: { type: 'list', duration: { days: 21 } } }, displayEventTime: false },
-          eventContent: arg => <ProgRow a={arg.event.extendedProps.a} />,
-          dayHeaderContent: arg => { const iso = isoDate(arg.date); const dt = arg.date; const isToday = iso === TODAY; return (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0' }}>
-              <span style={{ width: 32, height: 32, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: WT.wHead, fontVariantNumeric: 'tabular-nums', background: isToday ? WT.calSelBg : 'transparent', color: isToday ? WT.calSelFg : WT.fg }}>{dt.getDate()}</span>
-              <span style={{ fontSize: 12, fontWeight: WT.wEmph, color: WT.fg2, textTransform: 'uppercase' }}>{WEEKDAYS[dt.getDay()]} · {MONTHS_SHORT[dt.getMonth()]}</span>
-            </div>); },
-          noEventsContent: () => <div style={{ height: 320 }}><EmptyState icon="calendar-days" title="Sem agendamentos no período" hint="Avance a data para ver outros dias." /></div>,
-        }} />
+        {byDay.length === 0
+          ? <EmptyState icon="calendar-days" title="Sem agendamentos no período" hint="Avance a data para ver outros dias." />
+          : byDay.map(g => <ProgDay key={g.d} d={g.d} items={g.items} />)}
       </div>
     </div>
   );
 }
 
-// ---- Month view (FullCalendar dayGridMonth) ----------------------------------
+// ---- Month view -------------------------------------------------------------
 function MonthView({ state, set, appts, blocks }) {
+  const d = parseISO(state.date); const y = d.getFullYear(), m = d.getMonth();
+  const first = new Date(y, m, 1); const startPad = (first.getDay() + 6) % 7;
+  const daysInMonth = new Date(y, m + 1, 0).getDate();
+  const cells = [];
+  for (let i = 0; i < startPad; i++) cells.push(null);
+  for (let dd = 1; dd <= daysInMonth; dd++) cells.push(dd);
+  while (cells.length % 7) cells.push(null);
   const startMin = toMin(state.timeStart || '07:00'), endMin = toMin(state.timeEnd || '20:00');
   const proSet = new Set(visiblePros(state.filters).map(p => p.id));
-  const allPros = visiblePros(state.filters);
-  const sig = appts.map(a => a.id + a.status + a.date + a.start).join('|') + allPros.map(p => p.id).join(',');
-  const cell = arg => {
-    const iso = isoDate(arg.date);
-    if (arg.isOther) return null;
-    const dayAppts = appts.filter(a => a.date === iso && a.status !== 'cancelado' && proSet.has(a.pro));
-    const isToday = iso === TODAY;
-    const occ = allPros.length ? Math.round(allPros.reduce((s, p) => s + occupancyOf(dayAppts.filter(a => a.pro === p.id), startMin, endMin, blocks.filter(b => blockOnDate(b, iso) && blockCoversPro(b, p.id))), 0) / allPros.length) : 0;
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 8, width: '100%', minHeight: 104, boxSizing: 'border-box', textAlign: 'left', fontFamily: WT.font, cursor: 'pointer' }}>
-        <div style={{ display: 'flex', alignItems: 'center' }}>
-          <span style={{ width: 24, height: 24, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: WT.wEmph, fontVariantNumeric: 'tabular-nums', background: isToday ? WT.calSelBg : 'transparent', color: isToday ? WT.calSelFg : WT.fg }}>{arg.date.getDate()}</span>
-          <span style={{ flex: 1 }} />
-          {dayAppts.length > 0 && <span style={{ fontSize: 12, color: WT.fg2, fontWeight: WT.wEmph }}>{dayAppts.length}</span>}
-        </div>
-        {dayAppts.length > 0 && (
-          <>
-            <div style={{ height: 8, borderRadius: WT.pill, background: WT.inset, overflow: 'hidden' }}>
-              <div style={{ height: '100%', width: `${occ}%`, background: occ >= 80 ? WT.dangerFill : occ >= 50 ? WT.warningFill : WT.successFill, borderRadius: WT.pill }} />
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, overflow: 'hidden' }}>
-              {dayAppts.slice(0, 2).map(a => { const t = TYPES[apptType(a)]; const pt = patientById(a.pt) || {}; return (
-                <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: WT.fg2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  <span style={{ flex: 'none', fontVariantNumeric: 'tabular-nums' }}>{a.start}</span>
-                  <span style={{ flex: 'none', fontWeight: WT.wEmph, color: WT.fg }}>{(pt.name || '').split(' ')[0]}</span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', height: 16, background: `linear-gradient(${t.tint}, ${t.tint}), #ffffff`, borderLeft: `3px solid ${t.bar}`, borderRadius: WT.rS, padding: '0 4px', color: WT.fg, fontWeight: WT.wEmph, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{apptProcName(a)}</span>
-                </div>
-              ); })}
-              {dayAppts.length > 2 && <div style={{ fontSize: 12, color: WT.fg2 }}>+{dayAppts.length - 2} mais</div>}
-            </div>
-          </>
-        )}
-      </div>
-    );
-  };
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: WT.bg }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px', flex: 'none' }}>
-        <span style={{ fontSize: 14, fontWeight: WT.wEmph, color: WT.fg, textTransform: 'capitalize' }}>{MONTHS[parseISO(state.date).getMonth()]} {parseISO(state.date).getFullYear()}</span>
-        <NotInProdBadge />
-      </div>
-      <div style={{ flex: 1, minHeight: 0, padding: '0 16px 16px' }}>
-        <FCSimple deps={[state.date, sig]} options={{
-          date: state.date,
-          base: { initialView: 'dayGridMonth', initialDate: state.date, firstDay: 1, fixedWeekCount: false, showNonCurrentDates: false, dayHeaderFormat: { weekday: 'short' } },
-          dayHeaderContent: arg => <span style={{ fontSize: 12, fontWeight: WT.wEmph, color: WT.fg2, textTransform: 'capitalize' }}>{WEEKDAYS[arg.dow]}</span>,
-          dayCellContent: cell,
-          dateClick: info => set({ date: isoDate(info.date), view: 'dia' }),
-        }} />
+    <div style={{ height: '100%', overflow: 'auto', padding: 16, background: WT.bg }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 1, background: WT.border, border: `1px solid ${WT.border}`, borderRadius: WT.rL, overflow: 'hidden' }}>
+        {WEEKDAYS.map((w, i) => <div key={i} style={{ background: WT.raised, padding: '8px 10px', fontSize: 12, fontWeight: WT.wEmph, color: WT.fg2, textAlign: 'center', textTransform: 'capitalize' }}>{w}</div>)}
+        {cells.map((dd, i) => {
+          if (dd == null) return <div key={i} style={{ background: WT.inset, minHeight: 104 }} />;
+          const iso = `${y}-${pad2(m + 1)}-${pad2(dd)}`;
+          const dayAppts = appts.filter(a => a.date === iso && a.status !== 'cancelado' && proSet.has(a.pro));
+          const isToday = iso === TODAY;
+          const allPros = visiblePros(state.filters);
+          const occ = allPros.length ? Math.round(allPros.reduce((s, p) => s + occupancyOf(dayAppts.filter(a => a.pro === p.id), startMin, endMin, blocks.filter(b => blockOnDate(b, iso) && blockCoversPro(b, p.id))), 0) / allPros.length) : 0;
+          return (
+            <button key={i} onClick={() => set({ date: iso, view: 'dia' })} style={{
+              background: WT.raised, minHeight: 104, border: 'none', cursor: 'pointer', textAlign: 'left', padding: 8,
+              display: 'flex', flexDirection: 'column', gap: 6, fontFamily: WT.font,
+            }} onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = WT.raised}>
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <span style={{ width: 24, height: 24, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: WT.wEmph, fontVariantNumeric: 'tabular-nums', background: isToday ? WT.calSelBg : 'transparent', color: isToday ? WT.calSelFg : WT.fg }}>{dd}</span>
+                <span style={{ flex: 1 }} />
+                {dayAppts.length > 0 && <span style={{ fontSize: 11, color: WT.muted, fontWeight: WT.wEmph }}>{dayAppts.length}</span>}
+              </div>
+              {dayAppts.length > 0 && (
+                <>
+                  <div style={{ height: 6, borderRadius: WT.pill, background: WT.inset, overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${occ}%`, background: occ >= 80 ? WT.danger : occ >= 50 ? WT.warning : WT.successFill, borderRadius: WT.pill }} />
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2, overflow: 'hidden' }}>
+                    {dayAppts.slice(0, 2).map(a => { const t = TYPES[apptType(a)]; const pt = patientById(a.pt) || {}; return (
+                      <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: WT.fg2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        <span style={{ flex: 'none', fontVariantNumeric: 'tabular-nums' }}>{a.start}</span>
+                        <span style={{ flex: 'none', fontWeight: WT.wEmph, color: WT.fg }}>{(pt.name || '').split(' ')[0]}</span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', height: 15, background: t.tint, borderLeft: `3px solid ${t.bar}`, borderRadius: '2px 4px 4px 2px', padding: '0 5px 0 4px', color: t.fg, fontWeight: WT.wEmph, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{apptProcName(a)}</span>
+                      </div>
+                    ); })}
+                    {dayAppts.length > 2 && <div style={{ fontSize: 11, color: WT.muted }}>+{dayAppts.length - 2} mais</div>}
+                  </div>
+                </>
+              )}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
 }
 
-Object.assign(window, { NotInProdBadge, FCSimple, NOW_MIN, filterAppts, visiblePros, occupancyOf, OccupancyRing, ColumnGrid, ColumnTrack, ColHeader, EmptyState, getGridConf, DayView, WeekView, MultipleView, EquipmentView, equipSelection, equipAgendasPatch, RoomView, ProgramacaoView, MonthView, ResourceBar, ResourcePicker, resourceMeta, agendaSelection, AgendaSidebarPanel });
+Object.assign(window, { NOW_MIN, filterAppts, visiblePros, occupancyOf, OccupancyRing, ColumnGrid, ColumnTrack, ColHeader, EmptyState, getGridConf, DayView, WeekView, MultipleView, EquipmentView, RoomView, ProgramacaoView, MonthView, ResourceBar, ResourcePicker, resourceMeta, agendaSelection, AgendaSidebarPanel });

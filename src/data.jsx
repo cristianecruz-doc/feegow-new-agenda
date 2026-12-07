@@ -16,26 +16,26 @@ const NOW_MIN_D = _NOW.getHours() * 60 + _NOW.getMinutes();
 
 // ---- Professionals ----------------------------------------------------------
 const PROS = [
-  { id: 'p1', name: 'Dra. Renata Alves',   short: 'Renata A.',   initials: 'RA', spec: 'Dermatologia',  specs: ['Dermatologia', 'Tricologia'], room: 'Consultório 1 · Pardal',     unit: 'Unidade Centro',   color: '#007c68', doctoralia: true },
-  { id: 'p2', name: 'Dr. Bruno Tavares',   short: 'Bruno T.', initials: 'BT', spec: 'Ortopedia',     specs: ['Ortopedia', 'Traumatologia', 'Medicina Esportiva'], room: 'Consultório 2 · Bem-te-vi',  unit: 'Unidade Centro',   color: '#1b5ea9' },
-  { id: 'p3', name: 'Dra. Camila Souza',   short: 'Camila S.',   initials: 'CS', spec: 'Cardiologia',   room: 'Consultório 3 · Sabiá',      unit: 'Unidade Centro',   color: '#a23a7a', doctoralia: true },
-  { id: 'p4', name: 'Dr. Felipe Moreira',  short: 'Felipe M.', initials: 'FM', spec: 'Clínico Geral',  room: 'Consultório 4 · Tucano',     unit: 'Unidade Zona Sul', color: '#b06400' },
-  { id: 'p5', name: 'Dra. Patrícia Lima',  short: 'Patrícia L.',    initials: 'PL', spec: 'Pediatria',     room: 'Consultório 5 · Colibri',    unit: 'Unidade Zona Sul', color: '#0e7aa0', doctoralia: true },
-  { id: 'p6', name: 'Dr. André Siqueira', short: 'André S.', initials: 'AS', spec: 'Clínico Geral', room: 'Consultório 6', unit: 'Unidade Centro', color: '#5a6b7a' },
-  { id: 'p7', name: 'Dra. Beatriz Nogueira', short: 'Beatriz N.', initials: 'BN', spec: 'Ginecologia', room: 'Consultório 7', unit: 'Unidade Zona Sul', color: '#8a4b9c' },
-  { id: 'p8', name: 'Dr. Carlos Menezes', short: 'Carlos M.', initials: 'CM', spec: 'Urologia', room: 'Consultório 8', unit: 'Unidade Centro', color: '#2f6f8f' },
-  { id: 'p9', name: 'Dra. Daniela Freitas', short: 'Daniela F.', initials: 'DF', spec: 'Endocrinologia', room: 'Consultório 9', unit: 'Unidade Zona Sul', color: '#9a5a1a' },
-  { id: 'p10', name: 'Dr. Eduardo Pacheco', short: 'Eduardo P.', initials: 'EP', spec: 'Neurologia', room: 'Consultório 10', unit: 'Unidade Centro', color: '#4a5aa8' },
-  { id: 'p11', name: 'Dra. Fernanda Rocha', short: 'Fernanda R.', initials: 'FR', spec: 'Psiquiatria', room: 'Consultório 11', unit: 'Unidade Zona Sul', color: '#7a4a6a' },
-  { id: 'p12', name: 'Dr. Gustavo Lopes', short: 'Gustavo L.', initials: 'GL', spec: 'Oftalmologia', room: 'Consultório 12', unit: 'Unidade Centro', color: '#1f7a6a' },
-  { id: 'p13', name: 'Dra. Helena Barros', short: 'Helena B.', initials: 'HB', spec: 'Reumatologia', room: 'Consultório 13', unit: 'Unidade Zona Sul', color: '#a0463a' },
-  { id: 'p14', name: 'Dr. Igor Cavalcanti', short: 'Igor C.', initials: 'IC', spec: 'Gastroenterologia', room: 'Consultório 14', unit: 'Unidade Centro', color: '#6a7a2a' },
-  { id: 'p15', name: 'Dra. Juliana Prado', short: 'Juliana P.', initials: 'JP', spec: 'Nutrologia', room: 'Consultório 15', unit: 'Unidade Zona Sul', color: '#3a7aa0' },
-  { id: 'p16', name: 'Dr. Leonardo Ribas', short: 'Leonardo R.', initials: 'LR', spec: 'Otorrinolaringologia', room: 'Consultório 16', unit: 'Unidade Centro', color: '#7a5a3a' },
-  { id: 'p17', name: 'Dra. Mariana Teles', short: 'Mariana T.', initials: 'MT', spec: 'Pneumologia', room: 'Consultório 17', unit: 'Unidade Zona Sul', color: '#5a3aa0' },
-  { id: 'p18', name: 'Dr. Nelson Aguiar', short: 'Nelson A.', initials: 'NA', spec: 'Geriatria', room: 'Consultório 18', unit: 'Unidade Centro', color: '#3a6a4a' },
-  { id: 'p19', name: 'Dra. Olívia Martins', short: 'Olívia M.', initials: 'OM', spec: 'Mastologia', room: 'Consultório 19', unit: 'Unidade Zona Sul', color: '#a03a6a' },
-  { id: 'p20', name: 'Dr. Rafael Quintana', short: 'Rafael Q.', initials: 'RQ', spec: 'Angiologia', room: 'Consultório 20', unit: 'Unidade Centro', color: '#2a5a7a' },
+  { id: 'p1', name: 'Dra. Renata Alves',   short: 'Renata A.',   initials: 'RA', spec: 'Dermatologia',  specs: ['Dermatologia', 'Tricologia'], room: 'Consultório 1 · Pardal',     unit: 'Unidade Centro',   color: '#1b9a83', doctoralia: true },
+  { id: 'p2', name: 'Dr. Bruno Tavares',   short: 'Bruno T.', initials: 'BT', spec: 'Ortopedia',     specs: ['Ortopedia', 'Traumatologia', 'Medicina Esportiva'], room: 'Consultório 2 · Bem-te-vi',  unit: 'Unidade Centro',   color: '#2591ce' },
+  { id: 'p3', name: 'Dra. Camila Souza',   short: 'Camila S.',   initials: 'CS', spec: 'Cardiologia',   room: 'Consultório 3 · Sabiá',      unit: 'Unidade Centro',   color: '#c76c8f', doctoralia: true },
+  { id: 'p4', name: 'Dr. Felipe Moreira',  short: 'Felipe M.', initials: 'FM', spec: 'Clínico Geral',  room: 'Consultório 4 · Tucano',     unit: 'Unidade Zona Sul', color: '#b17f3a' },
+  { id: 'p5', name: 'Dra. Patrícia Lima',  short: 'Patrícia L.',    initials: 'PL', spec: 'Pediatria',     room: 'Consultório 5 · Colibri',    unit: 'Unidade Zona Sul', color: '#1a95ad', doctoralia: true },
+  { id: 'p6', name: 'Dr. André Siqueira', short: 'André S.', initials: 'AS', spec: 'Clínico Geral', room: 'Consultório 6', unit: 'Unidade Centro', color: '#878895' },
+  { id: 'p7', name: 'Dra. Beatriz Nogueira', short: 'Beatriz N.', initials: 'BN', spec: 'Ginecologia', room: 'Consultório 7', unit: 'Unidade Zona Sul', color: '#b76ebc' },
+  { id: 'p8', name: 'Dr. Carlos Menezes', short: 'Carlos M.', initials: 'CM', spec: 'Urologia', room: 'Consultório 8', unit: 'Unidade Centro', color: '#2591ce' },
+  { id: 'p9', name: 'Dra. Daniela Freitas', short: 'Daniela F.', initials: 'DF', spec: 'Endocrinologia', room: 'Consultório 9', unit: 'Unidade Zona Sul', color: '#c9733a' },
+  { id: 'p10', name: 'Dr. Eduardo Pacheco', short: 'Eduardo P.', initials: 'EP', spec: 'Neurologia', room: 'Consultório 10', unit: 'Unidade Centro', color: '#878895' },
+  { id: 'p11', name: 'Dra. Fernanda Rocha', short: 'Fernanda R.', initials: 'FR', spec: 'Psiquiatria', room: 'Consultório 11', unit: 'Unidade Zona Sul', color: '#c76c8f' },
+  { id: 'p12', name: 'Dr. Gustavo Lopes', short: 'Gustavo L.', initials: 'GL', spec: 'Oftalmologia', room: 'Consultório 12', unit: 'Unidade Centro', color: '#1b9a83' },
+  { id: 'p13', name: 'Dra. Helena Barros', short: 'Helena B.', initials: 'HB', spec: 'Reumatologia', room: 'Consultório 13', unit: 'Unidade Zona Sul', color: '#c9733a' },
+  { id: 'p14', name: 'Dr. Igor Cavalcanti', short: 'Igor C.', initials: 'IC', spec: 'Gastroenterologia', room: 'Consultório 14', unit: 'Unidade Centro', color: '#859019' },
+  { id: 'p15', name: 'Dra. Juliana Prado', short: 'Juliana P.', initials: 'JP', spec: 'Nutrologia', room: 'Consultório 15', unit: 'Unidade Zona Sul', color: '#2591ce' },
+  { id: 'p16', name: 'Dr. Leonardo Ribas', short: 'Leonardo R.', initials: 'LR', spec: 'Otorrinolaringologia', room: 'Consultório 16', unit: 'Unidade Centro', color: '#b17f3a' },
+  { id: 'p17', name: 'Dra. Mariana Teles', short: 'Mariana T.', initials: 'MT', spec: 'Pneumologia', room: 'Consultório 17', unit: 'Unidade Zona Sul', color: '#9979cf' },
+  { id: 'p18', name: 'Dr. Nelson Aguiar', short: 'Nelson A.', initials: 'NA', spec: 'Geriatria', room: 'Consultório 18', unit: 'Unidade Centro', color: '#1b9a83' },
+  { id: 'p19', name: 'Dra. Olívia Martins', short: 'Olívia M.', initials: 'OM', spec: 'Mastologia', room: 'Consultório 19', unit: 'Unidade Zona Sul', color: '#c76c8f' },
+  { id: 'p20', name: 'Dr. Rafael Quintana', short: 'Rafael Q.', initials: 'RQ', spec: 'Angiologia', room: 'Consultório 20', unit: 'Unidade Centro', color: '#2591ce' },
 ];
 // listas de profissionais mostram só os primeiros N; os demais aparecem ao buscar pelo nome
 const PRO_LIST_LIMIT = 10;
@@ -46,20 +46,20 @@ const proHasSpec = (pro, s) => specsOf(pro).includes(s);
 
 // ---- Equipment / resources (first-class columns) ----------------------------
 const EQUIP = [
-  { id: 'e1', name: 'Ultrassom GE Logiq',   initials: 'US', spec: 'Sala de Ultrassom',     color: '#7b3fb0' },
-  { id: 'e2', name: 'Eletrocardiógrafo',    initials: 'ECG', spec: 'Sala de Exames',        color: '#a23a7a' },
-  { id: 'e3', name: 'Sala de Procedimentos', initials: 'SP', spec: 'Procedimentos',          color: '#007c68' },
+  { id: 'e1', name: 'Ultrassom GE Logiq',   initials: 'US', spec: 'Sala de Ultrassom',     color: '#9979cf' },
+  { id: 'e2', name: 'Eletrocardiógrafo',    initials: 'ECG', spec: 'Sala de Exames',        color: '#c76c8f' },
+  { id: 'e3', name: 'Sala de Procedimentos', initials: 'SP', spec: 'Procedimentos',          color: '#1b9a83' },
 ];
 
 // ---- Rooms / consultórios (also selectable as columns) ----------------------
 const ROOMS = [
-  { id: 'r1', name: 'Consultório 1 · Pardal',    initials: 'C1', spec: 'Dermatologia', unit: 'Unidade Centro',   color: '#1b5ea9' },
-  { id: 'r2', name: 'Consultório 2 · Bem-te-vi', initials: 'C2', spec: 'Ortopedia',    unit: 'Unidade Centro',   color: '#0e7aa0' },
-  { id: 'r3', name: 'Consultório 3 · Sabiá',     initials: 'C3', spec: 'Cardiologia',  unit: 'Unidade Centro',   color: '#a23a7a' },
-  { id: 'r4', name: 'Consultório 4 · Tucano',    initials: 'C4', spec: 'Clínico Geral', unit: 'Unidade Zona Sul', color: '#b06400' },
-  { id: 'r5', name: 'Consultório 5 · Colibri',   initials: 'C5', spec: 'Pediatria',    unit: 'Unidade Zona Sul', color: '#007c68' },
-  { id: 'r6', name: 'Sala de Procedimentos',     initials: 'SP', spec: 'Procedimentos', unit: 'Unidade Centro',   color: '#6d3aa6' },
-  { id: 'r7', name: 'Sala de Ultrassom',         initials: 'SU', spec: 'Imagem',        unit: 'Unidade Centro',   color: '#7b3fb0' },
+  { id: 'r1', name: 'Consultório 1 · Pardal',    initials: 'C1', spec: 'Dermatologia', unit: 'Unidade Centro',   color: '#2591ce' },
+  { id: 'r2', name: 'Consultório 2 · Bem-te-vi', initials: 'C2', spec: 'Ortopedia',    unit: 'Unidade Centro',   color: '#1a95ad' },
+  { id: 'r3', name: 'Consultório 3 · Sabiá',     initials: 'C3', spec: 'Cardiologia',  unit: 'Unidade Centro',   color: '#c76c8f' },
+  { id: 'r4', name: 'Consultório 4 · Tucano',    initials: 'C4', spec: 'Clínico Geral', unit: 'Unidade Zona Sul', color: '#b17f3a' },
+  { id: 'r5', name: 'Consultório 5 · Colibri',   initials: 'C5', spec: 'Pediatria',    unit: 'Unidade Zona Sul', color: '#1b9a83' },
+  { id: 'r6', name: 'Sala de Procedimentos',     initials: 'SP', spec: 'Procedimentos', unit: 'Unidade Centro',   color: '#9979cf' },
+  { id: 'r7', name: 'Sala de Ultrassom',         initials: 'SU', spec: 'Imagem',        unit: 'Unidade Centro',   color: '#9979cf' },
 ];
 // nome curto da sala (parte após o "·"): "Consultório 1 · Pardal" → "Pardal"
 const roomShort = name => !name ? '' : (name.includes('·') ? name.split('·').pop().trim() : name);
@@ -81,7 +81,7 @@ const GRADES = [
   // mudam a cada dia da semana; almoço fixo 12:00–13:00.
   ...[[1, '07:30', '17:00'], [2, '08:30', '19:00'], [3, '09:00', '18:30'], [4, '07:00', '16:00'], [5, '08:00', '15:00']].flatMap(([d, ini, fim]) => [
     { pro: 'p1', days: [d], start: ini,     end: '12:00', slotMin: 30, color: GREEN,     label: 'Consultas',     procs: ['derm', 'retorno', 'tele'], convenios: ['Particular', 'Unimed'], room: 'Consultório 1 · Pardal', doctoralia: true },
-    { pro: 'p1', days: [d], start: '13:00', end: fim,     slotMin: 60, color: '#7b3fb0', label: 'Procedimentos', procs: ['mapa', 'infil', 'usg'], convenios: ['Particular', 'Unimed'], room: 'Consultório 2 · Bem-te-vi' },
+    { pro: 'p1', days: [d], start: '13:00', end: fim,     slotMin: 60, color: '#9979cf', label: 'Procedimentos', procs: ['mapa', 'infil', 'usg'], convenios: ['Particular', 'Unimed'], room: 'Consultório 2 · Bem-te-vi' },
   ]),
   { pro: 'p1', days: [6],             start: '08:30', end: '12:30', slotMin: 30, color: GREEN,      label: 'Consultas',     procs: ['derm', 'retorno'], convenios: ['Particular', 'Unimed'], room: 'Consultório 1 · Pardal', doctoralia: true },
   // Dr. Bruno — dois turnos verdes
@@ -89,13 +89,13 @@ const GRADES = [
   { pro: 'p2', days: [1, 2, 3, 4, 5], start: '14:00', end: '18:00', slotMin: 60, color: GREEN,      label: '',   room: 'Consultório 2 · Bem-te-vi', procs: ['orto', 'retorno', 'infil'], convenios: ['Particular', 'SulAmérica'] },
   // Dra. Camila — dia todo, convênios limitados; início/fim diferentes a cada dia
   ...[[1, '08:00', '17:00', '12:00', '13:00'], [2, '09:30', '18:30', '13:00', '14:00'], [3, '07:30', '14:00', '12:00', '12:30'], [4, '10:00', '19:00', '13:00', '14:00'], [5, '08:30', '16:00', '12:00', '13:00']].map(([d, ini, fim, li, lf]) => (
-    { pro: 'p3', days: [d], start: ini, end: fim, slotMin: 15, color: '#0e7aa0',  label: 'Cardiologia',   procs: ['cardio', 'retorno', 'ecg', 'tele'], convenios: ['Particular', 'Unimed', 'Bradesco Saúde'], intervals: [{ start: li, end: lf, label: 'Almoço' }], doctoralia: true })),
+    { pro: 'p3', days: [d], start: ini, end: fim, slotMin: 15, color: '#1a95ad',  label: 'Cardiologia',   procs: ['cardio', 'retorno', 'retcardio', 'ecg', 'tele'], convenios: ['Particular', 'Unimed', 'Bradesco Saúde'], intervals: [{ start: li, end: lf, label: 'Almoço' }], doctoralia: true })),
   // Dr. Felipe — clínico; início/fim diferentes a cada dia (seg e sex só meio período)
   ...[[1, '07:00', '13:00', null], [2, '08:00', '16:30', ['12:00', '13:00']], [3, '10:00', '19:00', ['13:00', '14:00']], [4, '09:00', '17:30', ['12:30', '13:30']], [5, '07:30', '12:30', null]].map(([d, ini, fim, lunch]) => (
     { pro: 'p4', days: [d], start: ini, end: fim, slotMin: 15, color: GREEN,      label: 'Clínica geral', procs: ['clinico', 'retorno', 'tele'], convenios: ['Particular', 'Amil'], ...(lunch ? { intervals: [{ start: lunch[0], end: lunch[1], label: 'Almoço' }] } : {}) })),
   // Dra. Patrícia — manhã consultas, tarde vacinação
   { pro: 'p5', days: [1, 2, 3, 4, 5], start: '08:00', end: '12:00', slotMin: 10, color: GREEN,      label: 'Consultas',     procs: ['pedia', 'retorno'], convenios: ['Particular', 'Bradesco Saúde'], doctoralia: true },
-  { pro: 'p5', days: [2, 4],          start: '14:00', end: '16:00', slotMin: 15, color: '#b06400',  label: 'Vacinação',     procs: ['vacina'], convenios: ['Particular', 'Bradesco Saúde'] },
+  { pro: 'p5', days: [2, 4],          start: '14:00', end: '16:00', slotMin: 15, color: '#b17f3a',  label: 'Vacinação',     procs: ['vacina'], convenios: ['Particular', 'Bradesco Saúde'] },
 ];
 function gradesFor(proId, iso) {
   const wd = parseISO_(iso).getDay();
@@ -125,22 +125,46 @@ function gradeAccepts(g, { procId, conv } = {}) {
 function dayAcceptsCond(proId, iso, cond) { return gradesFor(proId, iso).some(g => gradeAccepts(g, cond)); }
 
 // ---- Procedures (drive duration, type color, base price) --------------------
-// color = cor própria do procedimento (usada quando "Colorir agendamentos pela cor do procedimento" está ativo)
+// color = cor escolhida pela clínica no cadastro do procedimento (opcional); sem ela, o card usa a cor do tipo
 const PROCS = {
-  derm:   { id: 'derm',   name: 'Consulta Dermatologia',  type: 'consulta',     dur: 30, price: 250, color: '#1b5ea9' },
-  orto:   { id: 'orto',   name: 'Consulta Ortopedia',     type: 'consulta',     dur: 30, price: 280, color: '#7b3fb0' },
-  cardio: { id: 'cardio', name: 'Consulta Cardiologia',   type: 'consulta',     dur: 40, price: 350, color: '#b0342a' },
-  clinico:{ id: 'clinico',name: 'Consulta Clínico Geral', type: 'consulta',     dur: 30, price: 200, color: '#0e7aa0' },
-  pedia:  { id: 'pedia',  name: 'Consulta Pediatria',     type: 'consulta',     dur: 30, price: 220, color: '#a23a7a' },
-  retorno:{ id: 'retorno',name: 'Retorno',                type: 'retorno',      dur: 15, price: 0,   color: '#007c68' },
-  ecg:    { id: 'ecg',    name: 'Eletrocardiograma',      type: 'exame',        dur: 20, price: 120, reqEquip: 'e2', color: '#865200' },
-  usg:    { id: 'usg',    name: 'Ultrassonografia',       type: 'exame',        dur: 30, price: 180, reqEquip: 'e1', color: '#5a4bbf' },
-  mapa:   { id: 'mapa',   name: 'Mapeamento de pele',     type: 'procedimento', dur: 45, price: 400, color: '#8a5a14' },
-  infil:  { id: 'infil',  name: 'Infiltração',            type: 'procedimento', dur: 30, price: 350, color: '#0f766e' },
-  vacina: { id: 'vacina', name: 'Vacinação',              type: 'procedimento', dur: 15, price: 90,  color: '#b06400' },
-  tele:   { id: 'tele',   name: 'Teleconsulta',           type: 'telemedicina', dur: 20, price: 150, color: '#2563a8' },
+  derm:   { id: 'derm',   name: 'Consulta Dermatologia',  type: 'consulta',     dur: 30, price: 250 },
+  orto:   { id: 'orto',   name: 'Consulta Ortopedia',     type: 'consulta',     dur: 30, price: 280, color: '#9979cf' },
+  cardio: { id: 'cardio', name: 'Consulta Cardiologia',   type: 'consulta',     dur: 40, price: 350, color: '#c9733a' },
+  clinico:{ id: 'clinico',name: 'Consulta Clínico Geral', type: 'consulta',     dur: 30, price: 200 },
+  pedia:  { id: 'pedia',  name: 'Consulta Pediatria',     type: 'consulta',     dur: 30, price: 220 },
+  retorno:{ id: 'retorno',name: 'Retorno',                type: 'retorno',      dur: 15, price: 0 },
+  retcardio:{ id: 'retcardio', name: 'Retorno Cardiologia', type: 'retorno',  dur: 20, price: 120, color: '#c9733a' },
+  ecg:    { id: 'ecg',    name: 'Eletrocardiograma',      type: 'exame',        dur: 20, price: 120, reqEquip: 'e2' },
+  usg:    { id: 'usg',    name: 'Ultrassonografia',       type: 'exame',        dur: 30, price: 180, reqEquip: 'e1' },
+  mapa:   { id: 'mapa',   name: 'Mapeamento de pele',     type: 'procedimento', dur: 45, price: 400, color: '#b17f3a' },
+  infil:  { id: 'infil',  name: 'Infiltração',            type: 'procedimento', dur: 30, price: 350 },
+  vacina: { id: 'vacina', name: 'Vacinação',              type: 'procedimento', dur: 15, price: 90 },
+  tele:   { id: 'tele',   name: 'Teleconsulta',           type: 'telemedicina', dur: 20, price: 150 },
 };
 const PROC_LIST = Object.values(PROCS);
+
+// ---- Retorno (follow-up) — regras padrão (RETORNO-FOLLOW-UP-INVENTARIO-…-2026-11-18 §4) ----
+// Por procedimento de ORIGEM: on = oferece retorno · dias = DiasRetorno (0 = usa o padrão da clínica)
+// · ret = procedimento do tipo Retorno a agendar ('' = o padrão da clínica).
+// Por convênio: dias (RetornoConsulta) — quando preenchido, vence o procedimento.
+const RET_RULES_DEFAULT = {
+  procs: {
+    derm:    { on: true,  dias: 30, ret: '' },
+    orto:    { on: true,  dias: 30, ret: '' },
+    cardio:  { on: true,  dias: 60, ret: 'retcardio' },
+    clinico: { on: true,  dias: 15, ret: '' },
+    pedia:   { on: true,  dias: 0,  ret: '' },
+    mapa:    { on: true,  dias: 30, ret: '' },
+    infil:   { on: false, dias: 0,  ret: '' },
+    ecg:     { on: false, dias: 0,  ret: '' },
+    usg:     { on: false, dias: 0,  ret: '' },
+    vacina:  { on: false, dias: 0,  ret: '' },
+    tele:    { on: false, dias: 0,  ret: '' },
+  },
+  convs: { Unimed: 21, Amil: 0, 'Bradesco Saúde': 0, 'SulAmérica': 0 },
+};
+// padrão da clínica (licença): dias e procedimento de retorno
+const RET_PADRAO_DEFAULT = { dias: 30, proc: 'retorno' };
 
 const CONVENIOS = ['Particular', 'Unimed', 'Amil', 'Bradesco Saúde', 'SulAmérica'];
 const UNITS = ['Unidade Centro', 'Unidade Zona Sul'];
@@ -320,7 +344,9 @@ function _apptFromSlot(proId, iso, slot, statusOverride, extraOpts) {
   const opts = { date: iso, dur: step, ...(extraOpts || {}) };
   if (proc.reqEquip) opts.equip = proc.reqEquip;
   const status = statusOverride || _statusFor(iso, s, proc.dur || step, seed);
-  return A(proId, pt, procId, hhmm, status, conv, opts);
+  const a = A(proId, pt, procId, hhmm, status, conv, opts);
+  a._filler = true;   // agendamento de preenchimento: não entra na busca de origens de retorno (deixa o aviso só nos casos montados abaixo)
+  return a;
 }
 const _CANCEL_REASONS = ['Cancelado pelo paciente', 'Cancelado pela clínica', 'Paciente desmarcou', 'Convênio não autorizado'];
 const _RESCHED_REASONS = ['Remarcado a pedido do paciente', 'Remarcado por conflito de agenda', 'Remarcado pela clínica'];
@@ -358,18 +384,67 @@ function _todayFlavor() {
     const seed = _nseed('flav' + pro + start);
     return A(pro, pt, proc, start, _statusFor(TODAY, _hm(start), dur, seed), conv, { date: TODAY, ...opts });
   };
+  // ---- retorno (follow-up): origens Atendidas + retornos ligados (retornoDe = RetornoID) ----
+  const ago = n => { const x = new Date(_TODAY_D); x.setDate(x.getDate() - n); return _isoOf(x); };
+  const link = (r, o) => { r.retornoDe = o.id; return r; };
+  // Pedro (pt5): Cardiologia há 20 dias → retorno hoje com o procedimento "Retorno Cardiologia" (pago)
+  const oPedro = A('p3', 'pt5', 'cardio', '09:00', 'finalizado', 'Particular', { date: ago(20) });
+  // Fernanda (pt8): duas origens válidas (Dermatologia há 12 dias e Ortopedia há 5 dias)
+  const oFer1 = A('p1', 'pt8', 'derm', '10:30', 'finalizado', 'Particular', { date: ago(12) });
+  const oFer2 = A('p2', 'pt8', 'orto', '09:00', 'finalizado', 'Particular', { date: ago(5) });
+  // Ana Beatriz (pt1): Cardiologia pela Unimed há 25 dias → o convênio dá 21 dias (vence os 60 do procedimento) → período encerrado
+  const oAna = A('p3', 'pt1', 'cardio', '08:00', 'finalizado', 'Unimed', { date: ago(25) });
+  // Otávio (pt20): Ortopedia há 10 dias e faltou ao retorno há 3 dias (config "Não liberar novo retorno após falta")
+  const oOta = A('p2', 'pt20', 'orto', '14:00', 'finalizado', 'Particular', { date: ago(10) });
+  const rOta = link(A('p2', 'pt20', 'retorno', '15:00', 'faltou', 'Particular', { date: ago(3) }), oOta);
   // Camila (p3), grade de 15 min: dois agendamentos no mesmo slot das 10:00
   return [
-    mk('p3', 'pt5', 'retorno', '10:00', 'Particular'),
+    oPedro, oFer1, oFer2, oAna, oOta, rOta,
+    link(mk('p3', 'pt5', 'retcardio', '10:00', 'Particular'), oPedro),
     mk('p3', 'pt16', 'retorno', '10:00', 'Amil', { fitIn: true, reason: 'Encaixe — dor aguda' }),
     // casos de apoio às Configurações da Agenda (status fixo p/ serem sempre demonstráveis)
-    A('p2', 'pt20', 'retorno', '15:00', 'marcado', 'Particular', { date: TODAY }),          // retorno de paciente faltoso
     A('p1', 'pt19', 'derm', '09:00', 'marcado', 'Unimed', { date: TODAY }),                  // carteirinha vencida
     A('p4', 'pt3', 'clinico', '11:00', 'marcado', 'Particular', { date: TODAY, paid: true, price: 180 }), // atendimento já pago
   ];
 }
 
-const ALL_APPTS = _genMonthAppts().concat(_todayFlavor());
+// Dia de demonstração da visão de Equipamentos: durações diferentes (15 a 60 min) e profissionais
+// diferentes em cada aparelho, para mostrar os 3 layouts do card com paciente + profissional.
+function _equipDemo() {
+  const mk = (pro, pt, proc, start, conv, equip, dur) => {
+    const seed = _nseed('eq' + pro + start);
+    return A(pro, pt, proc, start, _statusFor(TODAY, _hm(start), dur, seed), conv, { date: TODAY, equip, dur });
+  };
+  return [
+    mk('p7',  'pt3',  'usg',    '09:00', 'Bradesco Saúde', 'e1', 30),
+    mk('p8',  'pt7',  'usg',    '09:45', 'SulAmérica',     'e1', 45),
+    mk('p7',  'pt12', 'usg',    '11:00', 'Particular',     'e1', 30),
+    mk('p8',  'pt9',  'usg',    '11:45', 'Amil',           'e1', 60),
+    mk('p8',  'pt15', 'usg',    '14:00', 'Particular',     'e1', 45),
+    mk('p12', 'pt2',  'ecg',    '10:15', 'Particular',     'e2', 30),
+    mk('p2',  'pt20', 'infil',  '09:30', 'Particular',     'e3', 30),
+    mk('p5',  'pt4',  'vacina', '10:30', 'Amil',           'e3', 15),
+    mk('p16', 'pt6',  'infil',  '11:00', 'Unimed',         'e3', 45),
+  ];
+}
+const _EQUIP_DEMO = _equipDemo();
+const _apptOverlap = (a, b) => a.date === b.date && _hm(a.start) < _hm(b.start) + b.dur && _hm(b.start) < _hm(a.start) + a.dur;
+// os exemplos de equipamento substituem os agendamentos de preenchimento do mesmo profissional no mesmo horário
+const ALL_APPTS = _genMonthAppts().filter(f => !_EQUIP_DEMO.some(e => e.pro === f.pro && _apptOverlap(f, e))).concat(_todayFlavor(), _EQUIP_DEMO);
+
+// Equipamento em uso: outro agendamento ativo usa o mesmo equipamento no mesmo horário (regra do legado:
+// "Este equipamento já está agendado para o profissional X nesta data entre as HH:MM e HH:MM").
+function equipBusy(equipId, date, time, dur, exceptId) {
+  if (!equipId || !time) return null;
+  const probe = { date, start: time, dur: dur || 30 };
+  return (window.__appts || ALL_APPTS).find(a => a.equip === equipId && a.id !== exceptId && !a.deleted
+    && !['cancelado', 'remarcado'].includes(a.status) && _apptOverlap(a, probe)) || null;
+}
+function equipBusyText(a) {
+  if (!a) return null;
+  const pro = PROS.find(p => p.id === a.pro);
+  return `Equipamento em uso${pro ? ' por ' + pro.name : ''}, das ${a.start} às ${fmtMin(_hm(a.start) + a.dur)}`;
+}
 
 // ---- Multi-procedure helpers ------------------------------------------------
 const apptProcIds = a => (a.procs && a.procs.length ? a.procs : [a.proc]);
@@ -386,8 +461,8 @@ function apptProcLabel(a) {
 const PATIENT_FIELDS = {
   Nascimento: 'Data de nascimento', Sexo: 'Sexo', Profissao: 'Profissão', Documento: 'Documento (RG)',
   Origem: 'Origem (como chegou)', Email1: 'E-mail', CPF: 'CPF', Pendencias: 'Pendências',
-  IndicadoPor: 'Indicado por', IndicadoPorSelecao: 'Indicado por (profissional)', Matricula1: 'Matrícula / carteirinha',
-  NomeSocial: 'Nome social', Cel1: 'Celular', Tel1: 'Telefone fixo', Tabela: 'Tabela particular',
+  IndicadoPor: 'Indicado por', IndicadoPorSelecao: 'Profissional solicitante', Matricula1: 'Matrícula / carteirinha',
+  NomeSocial: 'Nome social', Cel1: 'Celular', Tel1: 'Telefone fixo', Tabela: 'Tabela particular', Prioridade: 'Prioridade',
 };
 
 const CLINIC_CONFIGS = {
@@ -414,9 +489,9 @@ const CLINIC_CONFIGS = {
 // ---- Notificações ao paciente (eventos de confirmação de agenda) ------------
 // "Agora" (NOW_DT) = horário real de abertura, definido no topo do arquivo.
 const NOTIF_CHANNELS = {
-  whatsapp: { label: 'WhatsApp', icon: 'message-circle', color: '#1f8a4c' },
-  sms:      { label: 'SMS',      icon: 'smartphone',     color: '#1b5ea9' },
-  email:    { label: 'E-mail',   icon: 'mail',           color: '#865200' },
+  whatsapp: { label: 'WhatsApp', icon: 'message-circle', color: '#1b9a83' },
+  sms:      { label: 'SMS',      icon: 'smartphone',     color: '#2591ce' },
+  email:    { label: 'E-mail',   icon: 'mail',           color: '#b17f3a' },
 };
 // received=true → conta como "recebida" no resumo do card
 const NOTIF_STATUS = {
@@ -576,7 +651,7 @@ function apptAuditLog(a) {
 
 Object.assign(window, {
   apptAuditLog,
-  TODAY, WEEK_START, PROS, specsOf, specLabel, proHasSpec, EQUIP, ROOMS, effectiveRoom, roomShort, GRADES, gradesFor, gradeAt, gradeSlotAt, gradeRoomAt, proRoomsOn, gradeAccepts, dayAcceptsCond, PROCS, PROC_LIST, CONVENIOS, UNITS, CHANNELS,
+  TODAY, WEEK_START, PROS, specsOf, specLabel, proHasSpec, EQUIP, ROOMS, effectiveRoom, roomShort, GRADES, gradesFor, gradeAt, gradeSlotAt, gradeRoomAt, proRoomsOn, gradeAccepts, dayAcceptsCond, PROCS, PROC_LIST, CONVENIOS, UNITS, CHANNELS, equipBusy, equipBusyText,
   PATIENTS, patientById, cpfOf, ALL_APPTS, SEED_BLOCKS, blockOnDate, blockCoversPro, recurLabel, blockEditable, DOW_ABBR, PATIENT_FIELDS, CLINIC_CONFIGS, PRIORITIES,
   apptProcIds, apptProcList, apptDurSum, apptPriceSum, apptProcLabel,
   NOTIF_CHANNELS, NOTIF_STATUS, apptNotifications, notifSummary, fmtNotifWhen,

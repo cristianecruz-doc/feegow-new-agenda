@@ -91,15 +91,15 @@ function RecurrenceSelect({ date, value, onChange, bare }) {
       <button ref={ref} type="button" onClick={() => setOpen(o => !o)} title="Repetição"
         style={{ display: 'inline-flex', alignItems: 'center', gap: 8, height: 32, padding: '0 4px', border: 'none', background: 'transparent', cursor: 'pointer', fontFamily: WT.font, alignSelf: 'flex-start', maxWidth: '100%' }}
         onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
-        {!bare && <span style={{ width: 28, height: 28, borderRadius: WT.rM, background: value ? WT.accentSoft : WT.inset, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><WIcon name="repeat" size={15} color={value ? WT.accent : WT.fg2} /></span>}
-        <span style={{ fontSize: 13.5, fontWeight: WT.wEmph, color: WT.accent, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
+        {!bare && <span style={{ width: 32, height: 32, borderRadius: WT.rM, background: value ? WT.accentSoft : WT.inset, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}><WIcon name="repeat" size={15} color={value ? WT.accent : WT.fg2} /></span>}
+        <span style={{ fontSize: 14, fontWeight: WT.wEmph, color: WT.accent, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
         <WIcon name="chevron-down" size={14} color={WT.muted} style={{ flex: 'none' }} />
       </button>
       {open && ref.current && (
         <WPopover anchorRect={ref.current.getBoundingClientRect()} onClose={() => setOpen(false)} width={280} placement="below">
-          <div style={{ padding: 6, display: 'flex', flexDirection: 'column' }}>
+          <div style={{ padding: 8, display: 'flex', flexDirection: 'column' }}>
             {presets.map(p => { const on = p.id === cur; return (
-              <button key={p.id} onClick={() => pick(p)} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 36, padding: '0 10px', borderRadius: WT.rM, border: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: WT.font, fontSize: 13.5, background: on ? WT.accentSoft : 'transparent', color: on ? WT.accent : WT.fg, fontWeight: on ? WT.wEmph : WT.wBody }}
+              <button key={p.id} onClick={() => pick(p)} style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 36, padding: '0 8px', borderRadius: WT.rM, border: 'none', textAlign: 'left', cursor: 'pointer', fontFamily: WT.font, fontSize: 14, background: on ? WT.accentSoft : 'transparent', color: on ? WT.accent : WT.fg, fontWeight: on ? WT.wEmph : WT.wBody }}
                 onMouseEnter={e => { if (!on) e.currentTarget.style.background = WT.hover; }} onMouseLeave={e => { if (!on) e.currentTarget.style.background = 'transparent'; }}>
                 <span style={{ flex: 1 }}>{p.id === 'custom' && cur === 'custom' && value ? `Personalizado: ${rcLabel(value)}` : p.label}</span>
                 {on && <WIcon name="check" size={14} color={WT.accent} />}
@@ -130,7 +130,7 @@ function RecurrenceCustomModal({ date, value, onClose, onConfirm }) {
   };
   const n = rcDates(date, rule).length;
   const radio = (v, label, extra) => (
-    <label style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 36, cursor: 'pointer' }}>
+    <label style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 36, cursor: 'pointer' }}>
       <input type="radio" checked={endType === v} onChange={() => setEndType(v)} style={{ accentColor: WT.accentFill, width: 16, height: 16, margin: 0 }} />
       <span style={{ fontSize: 14, color: WT.fg, width: 56 }}>{label}</span>{extra}
     </label>
@@ -139,31 +139,31 @@ function RecurrenceCustomModal({ date, value, onClose, onConfirm }) {
     <CenterModal title="Recorrência personalizada" icon="repeat" width={420} onClose={onClose}
       footer={<><span style={{ fontSize: 12, color: WT.muted }}>{n} ocorrência{n > 1 ? 's' : ''}{n >= 52 ? ' (limite)' : ''}</span><span style={{ flex: 1 }} /><WButton variant="default" label="Cancelar" onClick={onClose} /><WButton variant="primary" label="Concluir" onClick={() => onConfirm(rule)} /></>}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ fontSize: 14, color: WT.fg, whiteSpace: 'nowrap' }}>Repetir a cada</span>
           <WInput type="number" value={String(every)} onChange={setEvery} style={{ width: 70 }} />
           <WSelect value={freq} onChange={setFreq} placeholder="" style={{ width: 130 }}
             options={[{ value: 'day', label: every > 1 ? 'dias' : 'dia' }, { value: 'week', label: every > 1 ? 'semanas' : 'semana' }, { value: 'month', label: every > 1 ? 'meses' : 'mês' }]} />
         </div>
         {freq === 'week' && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <WLabel>Repetir em</WLabel>
-            <div style={{ display: 'flex', gap: 5 }}>
+            <div style={{ display: 'flex', gap: 4 }}>
               {DOW_ABBR.map((l, i) => { const on = dow.includes(i); return (
                 <button key={i} onClick={() => setDow(on ? dow.filter(x => x !== i) : [...dow, i])} title={l}
-                  style={{ width: 34, height: 34, borderRadius: '50%', border: `1.5px solid ${on ? WT.borderAccent : WT.border}`, background: on ? WT.accentFill : '#fff', color: on ? '#fff' : WT.fg2, cursor: 'pointer', fontFamily: WT.font, fontSize: 12, fontWeight: WT.wEmph, textTransform: 'uppercase' }}>{l[0]}</button>
+                  style={{ width: 34, height: 32, borderRadius: '50%', border: `1.5px solid ${on ? WT.borderAccent : WT.border}`, background: on ? WT.accentFill : '#ffffff', color: on ? '#ffffff' : WT.fg2, cursor: 'pointer', fontFamily: WT.font, fontSize: 12, fontWeight: WT.wEmph, textTransform: 'uppercase' }}>{l[0]}</button>
               ); })}
             </div>
           </div>
         )}
-        {freq === 'month' && <span style={{ fontSize: 12.5, color: WT.fg2 }}>Na {rcOrdinal(rcWeekOfMonth(d))} {RC_DOW_LONG[d.getDay()]} de cada mês.</span>}
+        {freq === 'month' && <span style={{ fontSize: 12, color: WT.fg2 }}>Na {rcOrdinal(rcWeekOfMonth(d))} {RC_DOW_LONG[d.getDay()]} de cada mês.</span>}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <WLabel>Termina em</WLabel>
           {radio('never', 'Nunca')}
           {radio('until', 'Em', <WInput type="date" value={until} onChange={v => { setUntil(v); setEndType('until'); }} style={{ width: 170, opacity: endType === 'until' ? 1 : 0.55 }} />)}
-          {radio('count', 'Após', <div style={{ display: 'flex', alignItems: 'center', gap: 8, opacity: endType === 'count' ? 1 : 0.55 }}><WInput type="number" value={String(count)} onChange={v => { setCount(v); setEndType('count'); }} style={{ width: 80 }} /><span style={{ fontSize: 13, color: WT.fg2 }}>ocorrências</span></div>)}
+          {radio('count', 'Após', <div style={{ display: 'flex', alignItems: 'center', gap: 8, opacity: endType === 'count' ? 1 : 0.55 }}><WInput type="number" value={String(count)} onChange={v => { setCount(v); setEndType('count'); }} style={{ width: 80 }} /><span style={{ fontSize: 14, color: WT.fg2 }}>ocorrências</span></div>)}
         </div>
-        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '8px 10px', borderRadius: WT.rM, background: WT.inset, fontSize: 12, color: WT.fg2, lineHeight: 1.45 }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, padding: '8px 8px', borderRadius: WT.rM, background: WT.inset, fontSize: 12, color: WT.fg2, lineHeight: 1.45 }}>
           <WIcon name="info" size={14} color={WT.accent} style={{ flex: 'none', marginTop: 1 }} />Ocorrências que caírem em horário ocupado, bloqueio ou dia sem grade do profissional são puladas e listadas antes de salvar.
         </div>
       </div>
@@ -180,10 +180,10 @@ function RecurrenceScopeModal({ verb = 'Editar', a, total, onClose, onConfirm, d
     <CenterModal title={`${verb} agendamento recorrente`} icon="repeat" iconTone={danger ? 'danger' : undefined} width={420} onClose={onClose}
       footer={<><WButton variant="default" label="Cancelar" onClick={onClose} /><span style={{ flex: 1 }} /><WButton variant={danger ? 'danger' : 'primary'} label="OK" onClick={() => onConfirm(scope)} /></>}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ fontSize: 13.5, color: WT.fg2 }}><strong style={{ color: WT.fg, fontWeight: WT.wEmph }}>{pt.name}</strong> · {apptProcName(a)} · {rcLabel(a.seriesRule)}{total ? ` · ${total} na série` : ''}</div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+        <div style={{ fontSize: 14, color: WT.fg2 }}><strong style={{ color: WT.fg, fontWeight: WT.wEmph }}>{pt.name}</strong> · {apptProcName(a)} · {rcLabel(a.seriesRule)}{total ? ` · ${total} na série` : ''}</div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           {opts.map(([v, l]) => (
-            <label key={v} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 38, cursor: 'pointer' }}>
+            <label key={v} style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: 38, cursor: 'pointer' }}>
               <input type="radio" checked={scope === v} onChange={() => setScope(v)} style={{ accentColor: WT.accentFill, width: 16, height: 16, margin: 0 }} />
               <span style={{ fontSize: 14, color: WT.fg }}>{l}</span>
             </label>
@@ -200,10 +200,10 @@ function RecurrenceConflictsModal({ ok, skipped, onClose, onConfirm }) {
     <CenterModal title="Criar agendamentos recorrentes" icon="repeat" width={460} onClose={onClose}
       footer={<><WButton variant="default" label="Voltar" onClick={onClose} /><span style={{ flex: 1 }} /><WButton variant="primary" leadingIcon="check" label={`Criar ${ok.length}`} onClick={onConfirm} disabled={!ok.length} /></>}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ fontSize: 13.5, color: WT.fg }}><strong style={{ fontWeight: WT.wEmph }}>{ok.length}</strong> ocorrência{ok.length !== 1 ? 's' : ''} ser{ok.length !== 1 ? 'ão' : 'á'} criada{ok.length !== 1 ? 's' : ''}{skipped.length ? `, ${skipped.length} pulada${skipped.length > 1 ? 's' : ''}:` : '.'}</div>
+        <div style={{ fontSize: 14, color: WT.fg }}><strong style={{ fontWeight: WT.wEmph }}>{ok.length}</strong> ocorrência{ok.length !== 1 ? 's' : ''} ser{ok.length !== 1 ? 'ão' : 'á'} criada{ok.length !== 1 ? 's' : ''}{skipped.length ? `, ${skipped.length} pulada${skipped.length > 1 ? 's' : ''}:` : '.'}</div>
         {skipped.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 220, overflow: 'auto', padding: '8px 10px', borderRadius: WT.rM, background: '#fff6ba', border: '1px solid #e8d27a' }}>
-            {skipped.map((s, i) => <span key={i} style={{ fontSize: 12.5, color: '#865200', display: 'flex', gap: 8 }}><span style={{ fontVariantNumeric: 'tabular-nums', minWidth: 52 }}>{dateUtil.fmtShortDate(s.date)}</span>{s.why}</span>)}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 220, overflow: 'auto', padding: '8px 8px', borderRadius: WT.rM, background: '#fff6ba', border: '1px solid #e2aa00' }}>
+            {skipped.map((s, i) => <span key={i} style={{ fontSize: 12, color: '#865200', display: 'flex', gap: 8 }}><span style={{ fontVariantNumeric: 'tabular-nums', minWidth: 52 }}>{dateUtil.fmtShortDate(s.date)}</span>{s.why}</span>)}
           </div>
         )}
       </div>

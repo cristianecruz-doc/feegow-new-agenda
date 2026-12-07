@@ -1,5 +1,5 @@
 /* ============================================================================
-   Feegow — New Agenda · FullCalendar grid  (Watson edition, /watson)
+   Feegow — New Agenda · FullCalendar grid  (Watson edition, root of the prototype)
    Same engine and config as production (DocPlanner/docplanner
    verticals/booking/extensions/pms/core/embed/modules/booking-calendar):
      · FullCalendar 6.1 + resource-timegrid + scrollgrid (premium) + interaction

@@ -19,22 +19,22 @@ function ProcMultiSelect({ value, onChange, options, error, label, required, hin
   const [open, setOpen] = React.useState(false);
   const matches = (q ? avail.filter(p => p.name.toLowerCase().includes(q.toLowerCase()) || (TYPES[p.type] || {}).label.toLowerCase().includes(q.toLowerCase())) : avail).slice(0, 8);
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       {!compact && <WLabel required={required}>{label}{hint ? <span style={{ fontWeight: WT.wBody, color: WT.muted }}> · {hint}</span> : null}</WLabel>}
       {sel.length > 0 && (
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           {sel.map(id => { const p = PROCS[id]; if (!p) return null; const tc = TYPES[p.type]; return (
-            <span key={id} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '4px 8px 4px 8px', borderRadius: 999, background: tc.bg || WT.inset, border: `1px solid ${WT.border}`, fontSize: 12, color: WT.fg }}>
+            <span key={id} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 6px 5px 10px', borderRadius: 999, background: tc.bg || WT.inset, border: `1px solid ${WT.border}`, fontSize: 12.5, color: WT.fg }}>
               <span style={{ width: 7, height: 7, borderRadius: '50%', background: tc.fg, flex: 'none' }} />
               {p.name}<span style={{ color: WT.muted }}>· {p.dur}min</span>
-              <button onClick={() => onChange(sel.filter(x => x !== id))} style={{ display: 'inline-flex', border: 'none', background: 'transparent', cursor: 'pointer', padding: 4, borderRadius: '50%', color: WT.muted }} onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}><WIcon name="x" size={13} /></button>
+              <button onClick={() => onChange(sel.filter(x => x !== id))} style={{ display: 'inline-flex', border: 'none', background: 'transparent', cursor: 'pointer', padding: 2, borderRadius: '50%', color: WT.muted }} onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}><WIcon name="x" size={13} /></button>
             </span>
           ); })}
         </div>
       )}
       {avail.length > 0 && (
         <div style={{ position: 'relative' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, height: compact ? 32 : 44, padding: '0 8px', borderRadius: WT.rM, border: `1px solid ${error ? WT.borderDanger : WT.border}`, background: '#ffffff' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, height: compact ? 32 : 44, padding: '0 10px', borderRadius: WT.rM, border: `1px solid ${error ? WT.borderDanger : WT.border}`, background: '#fff' }}>
             <WIcon name="search" size={16} />
             <input value={q} placeholder={sel.length ? 'Buscar e adicionar procedimento…' : 'Digite para buscar o procedimento…'}
               onChange={e => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 140)}
@@ -43,22 +43,22 @@ function ProcMultiSelect({ value, onChange, options, error, label, required, hin
           </div>
           {error && <span style={{ fontSize: 12, color: WT.danger }}>{error}</span>}
           {open && (
-            <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 4, zIndex: 50, background: '#ffffff', border: `1px solid ${WT.border}`, borderRadius: WT.rM, boxShadow: WT.shPopout, overflow: 'hidden', maxHeight: 260, overflowY: 'auto' }}>
-              {matches.length === 0 && <div style={{ padding: 12, fontSize: 14, color: WT.muted }}>Nenhum procedimento encontrado.</div>}
+            <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 4, zIndex: 50, background: '#fff', border: `1px solid ${WT.border}`, borderRadius: WT.rM, boxShadow: WT.shPopout, overflow: 'hidden', maxHeight: 260, overflowY: 'auto' }}>
+              {matches.length === 0 && <div style={{ padding: 12, fontSize: 13, color: WT.muted }}>Nenhum procedimento encontrado.</div>}
               {matches.map(p => { const tc = TYPES[p.type]; return (
-                <button key={p.id} onMouseDown={() => { onChange([...sel, p.id]); setQ(''); }} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '8px 8px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: WT.font }} onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                <button key={p.id} onMouseDown={() => { onChange([...sel, p.id]); setQ(''); }} style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 10px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: WT.font }} onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
                   <span style={{ width: 8, height: 8, borderRadius: '50%', background: tc.fg, flex: 'none' }} />
                   <span style={{ flex: 1, minWidth: 0 }}><span style={{ display: 'block', fontSize: 14, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span><span style={{ display: 'block', fontSize: 12, color: WT.muted }}>{tc.label} · {p.dur} min{p.price ? ` · ${brl(p.price)}` : ''}</span></span>
                   <WIcon name="plus" size={15} color={WT.accent} />
                 </button>
               ); })}
-              {q && avail.length > matches.length && <div style={{ padding: '8px 8px', fontSize: 12, color: WT.muted, borderTop: `1px solid ${WT.borderSub}` }}>Refine a busca para ver mais resultados</div>}
+              {q && avail.length > matches.length && <div style={{ padding: '6px 10px', fontSize: 11, color: WT.muted, borderTop: `1px solid ${WT.borderSub}` }}>Refine a busca para ver mais resultados</div>}
             </div>
           )}
         </div>
       )}
       {sel.length > 1 && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: WT.fg2, padding: '4px 4px 0' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: WT.fg2, padding: '2px 2px 0' }}>
           <WIcon name="layers" size={13} color={WT.accent} />
           <strong style={{ fontWeight: WT.wEmph, color: WT.fg }}>{sel.length} procedimentos</strong> · {totalDur} min{totalPrice ? ` · ${brl(totalPrice)}` : ''}
         </div>
@@ -78,12 +78,12 @@ function PatientAutocomplete({ value, onSelect, onNew, error, autoFocus, compact
   const matches = q ? PATIENTS.filter(p => p.name.toLowerCase().includes(q.toLowerCase())).slice(0, 6) : [];
   if (sel && !open) {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
         {!compact && <WLabel required>Paciente</WLabel>}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minHeight: H, padding: compact ? '3px 6px 3px 8px' : '6px 8px 6px 10px', borderRadius: WT.rM, border: `1px solid ${WT.border}`, background: '#ffffff' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: H, padding: compact ? '3px 6px 3px 8px' : '6px 8px 6px 10px', borderRadius: WT.rM, border: `1px solid ${WT.border}`, background: '#fff' }}>
           <WAvatar initials={(sel.name || '?').split(' ').map(w => w[0]).slice(0, 2).join('')} size={28} />
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
               <span style={{ fontSize: 14, fontWeight: WT.wEmph, color: WT.fg }}>{sel.name}</span>
               {value.isNew && <WBadge type="accent">novo</WBadge>}
               {sel.firstVisit && <WBadge type="accent" icon="sparkles">1ª vez</WBadge>}
@@ -97,9 +97,9 @@ function PatientAutocomplete({ value, onSelect, onNew, error, autoFocus, compact
     );
   }
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, position: 'relative' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 5, position: 'relative' }}>
       {!compact && <WLabel required>Paciente</WLabel>}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, height: H, padding: '0 8px', borderRadius: WT.rM, border: `1px solid ${error ? WT.borderDanger : WT.border}`, background: '#ffffff' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, height: H, padding: '0 10px', borderRadius: WT.rM, border: `1px solid ${error ? WT.borderDanger : WT.border}`, background: '#fff' }}>
         <WIcon name="search" size={16} />
         <input autoFocus={autoFocus} value={q} placeholder="Buscar paciente…"
           onChange={e => { setQ(e.target.value); setOpen(true); }} onFocus={() => setOpen(true)}
@@ -107,20 +107,20 @@ function PatientAutocomplete({ value, onSelect, onNew, error, autoFocus, compact
       </div>
       {error && <span style={{ fontSize: 12, color: WT.danger }}>{error}</span>}
       {open && q && (
-        <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 4, zIndex: 50, background: '#ffffff', border: `1px solid ${WT.border}`, borderRadius: WT.rM, boxShadow: WT.shPopout, overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 4, zIndex: 50, background: '#fff', border: `1px solid ${WT.border}`, borderRadius: WT.rM, boxShadow: WT.shPopout, overflow: 'hidden' }}>
           {matches.length === 0 && (
-            <div style={{ padding: '8px 12px', fontSize: 14, color: WT.muted }}>Nenhum paciente encontrado.</div>
+            <div style={{ padding: '10px 12px', fontSize: 13, color: WT.muted }}>Nenhum paciente encontrado.</div>
           )}
           {matches.map(p => (
-            <button key={p.id} onMouseDown={() => { onSelect({ patientId: p.id, patientName: p.name, isNew: false }); setOpen(false); }} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '8px 8px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: WT.font }} onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+            <button key={p.id} onMouseDown={() => { onSelect({ patientId: p.id, patientName: p.name, isNew: false }); setOpen(false); }} style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '8px 10px', border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', fontFamily: WT.font }} onMouseEnter={e => e.currentTarget.style.background = WT.hover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
               <WAvatar initials={p.name.split(' ').map(w => w[0]).slice(0, 2).join('')} size={28} />
               <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 14, color: WT.fg }}>{p.name}</div><div style={{ fontSize: 12, color: WT.muted }}>{p.phone} · {p.conv}</div>{cfgGet('CPFBuscaPaciente') && <div style={{ fontSize: 12, color: WT.muted, fontVariantNumeric: 'tabular-nums' }}>CPF {cpfOf(p)}</div>}</div>
               {p.firstVisit && <WBadge type="accent">1ª vez</WBadge>}
             </button>
           ))}
           {q && (
-            <button onMouseDown={() => { onNew(q); setOpen(false); }} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '8px', border: 'none', borderTop: `1px solid ${WT.borderSub}`, background: WT.inset, cursor: 'pointer', textAlign: 'left', fontFamily: WT.font }}>
-              <span style={{ width: 32, height: 32, borderRadius: '50%', background: WT.accentSoft, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><WIcon name="user-plus" size={15} color={WT.accent} /></span>
+            <button onMouseDown={() => { onNew(q); setOpen(false); }} style={{ display: 'flex', alignItems: 'center', gap: 10, width: '100%', padding: '10px', border: 'none', borderTop: `1px solid ${WT.borderSub}`, background: WT.inset, cursor: 'pointer', textAlign: 'left', fontFamily: WT.font }}>
+              <span style={{ width: 28, height: 28, borderRadius: '50%', background: WT.accentSoft, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}><WIcon name="user-plus" size={15} color={WT.accent} /></span>
               <span style={{ fontSize: 14, fontWeight: WT.wEmph, color: WT.accent }}>Novo paciente: "{q}"</span>
             </button>
           )}
@@ -145,19 +145,8 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
   const [parentesco, setParentesco] = React.useState('Próprio paciente');
   const [prepaid, setPrepaid] = React.useState(false);
   const [err, setErr] = React.useState({});
-  const [extra, setExtra] = React.useState({}); // campos adicionais obrigatórios preenchidos aqui
-  // equipamento (Expansion): vem da coluna da visão de Equipamentos ou do equipamento padrão do procedimento
-  const edEquip = !!(window.__ed && window.__ed.equip);
-  const [equip, setEquip] = React.useState(ctx.equip || '');
-  const [showEquip, setShowEquip] = React.useState(!!ctx.equip);
-  const defEquipId = procIds.map(id => (PROCS[id] || {}).reqEquip).find(Boolean) || null;
-  React.useEffect(() => { if (edEquip && defEquipId && !equip) { setEquip(defEquipId); setShowEquip(true); } }, [defEquipId]);
   // regras vindas das Configurações da Agenda
   const ptRec = patient && patient.patientId ? patientById(patient.patientId) : null;
-  // campos adicionais: aqui só os obrigatórios que o cadastro do paciente ainda não tem; os opcionais ficam em Mais opções
-  const campos = camposCfg();
-  const telReq = campos.obrigar.includes('Cel1');
-  const reqExtra = patient ? campos.obrigar.filter(f => f !== 'Cel1' && PATIENT_FIELDS[f] && !patientKnown(ptRec, f) && (f !== 'Tabela' || pay === 'particular')) : [];
   const cardExpired = !!(ptRec && ptRec.cardExp) && pay === 'convenio';
   const requireValidCard = cfgGet('validadeconveniovencido');
   const faltasTh = cfgGet('QuantidadeFaltasPagtoPrevio');
@@ -169,9 +158,6 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
   const grade = gradeAt(proId, ctx.date, time);
   // procedimentos permitidos pela grade do médico nesse horário
   const allowedProcs = grade && grade.procs ? PROC_LIST.filter(p => grade.procs.includes(p.id)) : PROC_LIST;
-  // retorno: aviso ao escolher o paciente; procedimento do tipo Retorno pede a origem no formulário completo
-  const qOrigins = retEnabled() && patient && patient.patientId ? retOrigins(patient.patientId, ctx.date) : [];
-  const qSelRet = retEnabled() && procIds.some(isRetProc);
   // pre-fill payment from the selected patient's default convênio
   React.useEffect(() => {
     const p = patient && patient.patientId ? patientById(patient.patientId) : null;
@@ -182,7 +168,6 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
   React.useEffect(() => { if (grade && grade.procs) setProcIds(ids => ids.filter(id => grade.procs.includes(id))); }, [time]);
   // mantém o placeholder no grid sincronizado com horário + duração em criação
   React.useEffect(() => { onDraft && onDraft({ time, dur: totalDur || gradeSlotAt(proId, ctx.date, time) || 30 }); }, [time, totalDur]);
-  const equipInUse = edEquip && equip ? equipBusy(equip, ctx.date, time, totalDur || 30) : null;
   const [wlSrc, setWlSrc] = React.useState(null); // entrada da lista de espera escolhida aqui
   const [recur, setRecur] = React.useState(null); // regra de recorrência (null = não se repete)
   const [wlOpen, setWlOpen] = React.useState(false); const wlBtnRef = React.useRef(null);
@@ -192,13 +177,9 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
     return h.entries.filter(e => !g || !g.procs || g.procs.includes(e.proc));
   }, [ctx.proId, ctx.date, ctx.time]);
   const save = () => {
-    if (qSelRet && patient) { onMore({ ...ctx, patient, procIds, time }); return; }
     const e = {};
     if (!patient) e.patient = 'Selecione um paciente';
-    if (!proId) e.pro = 'Selecione o profissional';
-    if (equipInUse) e.equip = equipBusyText(equipInUse);
-    if (telReq && !tel.trim()) e.tel = 'Celular é obrigatório para agendar';
-    reqExtra.forEach(f => { if (!(extra[f] || '').toString().trim()) e['pac_' + f] = 'Obrigatório'; });
+    if (!tel.trim()) e.tel = 'Telefone é obrigatório para agendar';
     if (!procIds.length) e.proc = 'Selecione ao menos um procedimento';
     if (pay === 'convenio' && !conv) e.conv = 'Selecione o convênio';
     if (pay === 'convenio' && conv && grade && grade.convenios && !grade.convenios.includes(conv)) e.conv = 'Convênio não atendido nesta grade';
@@ -206,41 +187,38 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
     if (cardExpired && requireValidCard) e.conv = `Carteirinha vencida em ${ptRec.cardExp} — atualize o cadastro para agendar por convênio`;
     if (needPrepay && !prepaid) e.prepay = 'Confirme o pagamento antecipado para agendar';
     if (Object.keys(e).length) { setErr(e); return; }
-    onSave({ ...ctx, proId, patient, procIds, time, equip: edEquip ? (equip || null) : null, payPlano: pay === 'convenio', payConv: pay === 'convenio' ? conv : 'Particular', wlId: wlSrc && wlSrc.id, recur });
+    onSave({ ...ctx, proId, patient, procIds, time, payPlano: pay === 'convenio', payConv: pay === 'convenio' ? conv : 'Particular', wlId: wlSrc && wlSrc.id, recur });
   };
   return (
     <WPopover anchorRect={anchorRect} onClose={onClose} width={340}>
-      <div style={{ display: 'flex', alignItems: 'center', padding: '8px 8px 8px 16px', borderBottom: `1px solid ${WT.borderSub}`, flex: 'none' }}>
-        <span style={{ flex: 1, fontSize: 16, fontWeight: WT.wHead, color: WT.fg }}>Novo agendamento</span>
+      <div style={{ display: 'flex', alignItems: 'center', padding: '10px 8px 10px 14px', borderBottom: `1px solid ${WT.borderSub}`, flex: 'none' }}>
+        <span style={{ flex: 1, fontSize: 15, fontWeight: WT.wHead, color: WT.fg }}>Novo agendamento</span>
         <WIconButton name="x" dim={28} onClick={onClose} />
       </div>
-      <div style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12, flex: 1, minHeight: 0, overflow: 'auto' }}>
-        {ctx.fromEquip ? (
-          <WSelect label="Profissional" required value={proId} onChange={v => { setProId(v); setErr(s => ({ ...s, pro: undefined })); }} size="l" placeholder="Selecione o profissional" error={err.pro}
-            options={proOptions.map(id => { const p = PROS.find(x => x.id === id); return { value: id, label: `${p.name} · ${p.spec}` }; })} />
-        ) : ctx.pickPro ? (
+      <div style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12, flex: 1, minHeight: 0, overflow: 'auto' }}>
+        {ctx.pickPro ? (
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ flex: 1 }}>
-              <WSelect value={proId} onChange={v => { setProId(v); setErr(s => ({ ...s, pro: undefined })); }} size="l" placeholder="Selecione o profissional" error={err.pro}
-                options={proOptions.map(id => { const p = PROS.find(x => x.id === id); const free = !!gradeAt(id, ctx.date, time); return { value: id, label: ctx.fromEquip ? `${p.name} · ${p.spec}` : `${p.name}${free ? '' : ' — sem grade neste horário'}` }; })} />
+              <WSelect value={proId} onChange={setProId} size="l"
+                options={proOptions.map(id => { const p = PROS.find(x => x.id === id); const free = !!gradeAt(id, ctx.date, time); return { value: id, label: `${p.name}${free ? '' : ' — sem grade neste horário'}` }; })} />
             </div>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, color: WT.fg2, whiteSpace: 'nowrap' }}><WIcon name="calendar" size={14} /> {fmtShortDate(ctx.date)}</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, color: WT.fg2, whiteSpace: 'nowrap' }}><WIcon name="calendar" size={14} /> {fmtShortDate(ctx.date)}</span>
           </div>
         ) : (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: WT.fg2 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: WT.fg2 }}>
             <WIcon name="user-round" size={14} color={pro.color} /> {pro.name}
             <span style={{ flex: 1 }} />
             <WIcon name="calendar" size={14} /> {fmtShortDate(ctx.date)}
           </div>
         )}
         {grade && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 8px', borderRadius: WT.rM, background: grade.color + '2e', borderLeft: `3px solid ${grade.color}` }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: WT.rM, background: grade.color + '14', borderLeft: `3px solid ${grade.color}` }}>
             <span style={{ fontSize: 12, fontWeight: WT.wHead, color: grade.color }}>{grade.label || 'Disponível'}</span>
             <span style={{ fontSize: 12, color: WT.fg2 }}>{grade.start}–{grade.end} · intervalo {grade.slotMin} min</span>
           </div>
         )}
         {wlSrc && (() => { const p = patientById(wlSrc.pt) || { name: wlSrc.pt }; return (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 8px', borderRadius: WT.rM, background: WT.accentSoft, fontSize: 12, color: WT.accent }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 10px', borderRadius: WT.rM, background: WT.accentSoft, fontSize: 12, color: WT.accent }}>
             <WIcon name="clipboard-list" size={13} color={WT.accent} />
             <span style={{ flex: 1 }}>{p.name} sai da lista de espera ao salvar.</span>
             <WIconButton name="x" dim={22} title="Desfazer" onClick={() => { setWlSrc(null); setPatient(null); setProcIds([]); }} />
@@ -254,27 +232,27 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
           {wlCands.length > 0 && !wlSrc && (
             <span style={{ position: 'relative', flex: 'none', marginBottom: err.patient ? 22 : 0 }}>
               <button ref={wlBtnRef} onClick={() => setWlOpen(o => !o)} title={`${wlCands.length} na lista de espera para esta agenda`}
-                style={{ width: 44, height: 44, borderRadius: WT.rM, border: `1px solid ${wlOpen ? WT.borderAccent : WT.border}`, background: wlOpen ? WT.accentSoft : '#ffffff', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+                style={{ width: 44, height: 44, borderRadius: WT.rM, border: `1px solid ${wlOpen ? WT.borderAccent : WT.border}`, background: wlOpen ? WT.accentSoft : '#fff', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                 <WIcon name="clipboard-list" size={18} color={WT.accent} />
               </button>
-              <span style={{ position: 'absolute', top: -5, right: -5, minWidth: 17, height: 17, padding: '0 4px', borderRadius: 999, background: WT.accentFill, color: '#ffffff', fontSize: 12, fontWeight: WT.wXbold, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontVariantNumeric: 'tabular-nums' }}>{wlCands.length}</span>
+              <span style={{ position: 'absolute', top: -5, right: -5, minWidth: 17, height: 17, padding: '0 4px', borderRadius: 999, background: WT.accentFill, color: '#fff', fontSize: 10.5, fontWeight: 700, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontVariantNumeric: 'tabular-nums' }}>{wlCands.length}</span>
             </span>
           )}
         </div>
         {wlOpen && wlBtnRef.current && (
           <WPopover anchorRect={wlBtnRef.current.getBoundingClientRect()} onClose={() => setWlOpen(false)} width={300} placement="below">
-            <div style={{ padding: '8px 12px 8px', fontSize: 14, fontWeight: WT.wHead, color: WT.fg }}>Lista de espera · {pro.short}</div>
+            <div style={{ padding: '10px 12px 6px', fontSize: 13, fontWeight: WT.wHead, color: WT.fg }}>Lista de espera · {pro.short}</div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 240, overflow: 'auto', padding: '0 8px 8px' }}>
               {wlCands.map(e => {
                 const p = patientById(e.pt) || { name: e.pt };
                 return (
                   <button key={e.id} onClick={() => { setWlSrc(e); setPatient({ patientId: e.pt, patientName: p.name }); setProcIds([e.proc]); setTel(e.phone || p.phone || ''); setWlOpen(false); }}
-                    style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 8px', borderRadius: WT.rM, cursor: 'pointer', textAlign: 'left', fontFamily: WT.font, border: '1px solid transparent', background: 'transparent' }}
+                    style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 8px', borderRadius: WT.rM, cursor: 'pointer', textAlign: 'left', fontFamily: WT.font, border: '1px solid transparent', background: 'transparent' }}
                     onMouseEnter={ev => ev.currentTarget.style.background = WT.hover} onMouseLeave={ev => ev.currentTarget.style.background = 'transparent'}>
                     <WAvatar initials={(p.name || '?').split(' ').map(w => w[0]).slice(0, 2).join('')} size={28} />
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      <span style={{ display: 'block', fontSize: 12, fontWeight: WT.wEmph, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span>
-                      <span style={{ display: 'block', fontSize: 12, color: WT.muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{(PROCS[e.proc] || {}).name} · {WL_TURNS[e.turn]}</span>
+                      <span style={{ display: 'block', fontSize: 12.5, fontWeight: WT.wEmph, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</span>
+                      <span style={{ display: 'block', fontSize: 11, color: WT.muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{(PROCS[e.proc] || {}).name} · {WL_TURNS[e.turn]}</span>
                     </span>
                     {e.urg !== 'normal' && <WBadge type={WL_URG[e.urg].badge}>{WL_URG[e.urg].label}</WBadge>}
                   </button>
@@ -283,40 +261,12 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
             </div>
           </WPopover>
         )}
-        {qOrigins.length > 0 && <RetornoBanner compact origins={qOrigins}
-          onPick={i => onMore({ ...ctx, patient, time, proId: i.o.pro, procIds: [i.retProc], retornoDe: i.o.id })}
-          onConsult={i => onMore({ ...ctx, patient, time, proId: i.o.pro, procIds: [i.o.proc] })} />}
-        <WInput label="Celular" required={telReq} value={tel} onChange={v => { setTel(v); setErr(s => ({ ...s, tel: undefined })); }} placeholder="(11) 90000-0000" suffixIcon="phone" error={err.tel} size="l" />
-        {reqExtra.map(f => (
-          <PatientField key={f} name={f} size="l" required value={extra[f]} error={err['pac_' + f]}
-            onChange={v => { setExtra(s => ({ ...s, [f]: v })); setErr(s => ({ ...s, ['pac_' + f]: undefined })); }} />
-        ))}
+        <WInput label="Telefone" required value={tel} onChange={v => { setTel(v); setErr(s => ({ ...s, tel: undefined })); }} placeholder="(11) 90000-0000" suffixIcon="phone" error={err.tel} size="l" />
         <ProcMultiSelect label="Procedimentos" required value={procIds} onChange={setProcIds} error={err.proc}
           hint={grade && grade.procs ? 'limitado pela grade' : null} options={allowedProcs} />
-        {qSelRet && <span style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: WT.fg2 }}><WIcon name="rotate-ccw" size={13} color={WT.accent} style={{ marginTop: 1 }} />Retorno precisa da consulta de origem. Continuar abre o formulário completo.</span>}
-        {edEquip && (ctx.fromEquip
-          ? <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <WLabel>Equipamento</WLabel>
-              <div data-equip-locked style={{ display: 'flex', alignItems: 'center', gap: 8, height: 44, padding: '0 12px', borderRadius: WT.rM, background: WT.inset, border: `1px solid ${equipInUse ? WT.borderDanger : WT.border}`, fontSize: 14, color: WT.fg }}>
-                <WIcon name="activity" size={15} color={WT.fg2} /><span style={{ flex: 1, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{(EQUIP.find(e => e.id === equip) || {}).name}</span>
-                <WIcon name="lock" size={13} color={WT.muted} title="Definido pela coluna do equipamento" />
-              </div>
-              {equipInUse && <span style={{ fontSize: 12, color: WT.danger }}>{equipBusyText(equipInUse)}</span>}
-            </div>
-          : (showEquip || equip)
-            ? <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8 }}>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <WSelect label="Equipamento" value={equip} onChange={v => { setEquip(v); setErr(s => ({ ...s, equip: undefined })); }} size="l" placeholder="Selecione o equipamento"
-                      options={[{ value: '', label: 'Nenhum' }, ...EQUIP.map(e => ({ value: e.id, label: e.name }))]} error={equipInUse ? equipBusyText(equipInUse) : undefined} />
-                  </div>
-                </div>
-                {!equipInUse && defEquipId && equip === defEquipId && <span style={{ fontSize: 12, color: WT.muted }}>Equipamento padrão do procedimento. Você pode trocar.</span>}
-              </div>
-            : <button type="button" onClick={() => setShowEquip(true)} style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 8, height: 32, padding: '0 8px', borderRadius: WT.rM, border: `1px dashed ${WT.borderHover}`, background: 'transparent', cursor: 'pointer', fontFamily: WT.font, fontSize: 14, fontWeight: WT.wEmph, color: WT.accent }}><WIcon name="plus" size={14} color={WT.accent} />Vincular equipamento</button>)}
         {needPrepay && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '8px 12px', borderRadius: WT.rM, background: '#fff6ba', border: `1px solid ${err.prepay ? WT.borderDanger : '#e2aa00'}` }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: WT.wHead, color: '#865200' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 7, padding: '10px 12px', borderRadius: WT.rM, background: '#fff6ba', border: `1px solid ${err.prepay ? WT.borderDanger : '#e8d27a'}` }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: WT.wHead, color: '#865200' }}>
               <WIcon name="credit-card" size={14} color="#865200" />Pagamento antecipado obrigatório
             </span>
             <span style={{ fontSize: 12, color: '#865200', lineHeight: 1.45 }}>{noShows} faltas registradas — a clínica exige pagamento antecipado a partir de {faltasTh}.</span>
@@ -328,18 +278,18 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
           <WSelect label="Parentesco / responsável" value={parentesco} onChange={setParentesco} placeholder="" size="l"
             options={['Próprio paciente', 'Mãe/Pai', 'Responsável legal', 'Outro']} />
         )}
-        <div style={{ display: 'flex', gap: 12 }}>
+        <div style={{ display: 'flex', gap: 10 }}>
           <WInput label="Horário" value={time} onChange={setTime} suffixIcon="clock" size="l" style={{ width: 110 }} />
-          {procIds.length > 0 && <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}><WLabel>Resumo</WLabel><div style={{ height: 44, display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: WT.fg2 }}><WBadge type="neutral"><span style={{ color: WT.fg2 }}>{totalDur} min</span></WBadge>{pay === 'particular' ? (totalPrice ? brl(totalPrice) : 'Sem cobrança') : <span style={{ color: WT.muted }}>Coberto pelo convênio</span>}</div></div>}
+          {procIds.length > 0 && <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 5 }}><WLabel>Resumo</WLabel><div style={{ height: 44, display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: WT.fg2 }}><WBadge type="neutral"><span style={{ color: WT.fg2 }}>{totalDur} min</span></WBadge>{pay === 'particular' ? (totalPrice ? brl(totalPrice) : 'Sem cobrança') : <span style={{ color: WT.muted }}>Coberto pelo convênio</span>}</div></div>}
         </div>
         {!window.__mvp && <RecurrenceSelect date={ctx.date || TODAY} value={recur} onChange={setRecur} />}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, ...((window.__ed && window.__ed.conv) ? null : { display: 'none' }) }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, ...((window.__ed && window.__ed.conv) ? null : { display: 'none' }) }}>
           <WLabel required>Pagamento</WLabel>
           <WSegmented options={[{ value: 'particular', label: 'Particular' }, { value: 'convenio', label: 'Convênio' }]} value={pay} onChange={v => { setPay(v); setErr(s => ({ ...s, conv: undefined })); }} />
           {pay === 'convenio' && <WSelect value={conv} onChange={v => { setConv(v); setErr(s => ({ ...s, conv: undefined })); }} options={CONVENIOS.filter(c => c !== 'Particular')} placeholder="Selecione o convênio" error={err.conv} size="l" />}
           {pay === 'convenio' && conv && <WInput label="Matrícula / carteirinha" required value={matricula} onChange={v => { setMatricula(v); setErr(s => ({ ...s, matricula: undefined })); }} placeholder="Número da carteirinha" suffixIcon="id-card" error={err.matricula} size="l" />}
           {cardExpired && !requireValidCard && (
-            <span style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: '#865200', background: '#fff6ba', border: '1px solid #e2aa00', borderRadius: WT.pill, padding: '4px 8px', width: 'fit-content' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'flex-start', gap: 6, fontSize: 12, color: '#865200', background: '#fff6ba', border: '1px solid #e8d27a', borderRadius: WT.pill, padding: '4px 10px', width: 'fit-content' }}>
               <WIcon name="alert-triangle" size={13} color="#865200" />Carteirinha vencida em {ptRec.cardExp} — agendamento permitido
             </span>
           )}
@@ -348,40 +298,29 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 12, borderTop: `1px solid ${WT.borderSub}`, background: WT.inset, flex: 'none' }}>
         <WButton variant="plain" leadingIcon="settings-2" label="Mais opções" onClick={() => onMore({ ...ctx, patient, procIds, time })} />
         <span style={{ flex: 1 }} />
-        <WButton variant="primary" leadingIcon={qSelRet ? 'arrow-right' : 'check'} label={qSelRet ? 'Continuar' : 'Salvar'} onClick={save} />
+        <WButton variant="primary" leadingIcon="check" label="Salvar" onClick={save} />
       </div>
     </WPopover>
   );
 }
 
 // ---- Configurable patient field -------------------------------------------
-function PatientField({ name, value, onChange, required, error, size }) {
+function PatientField({ name, value, onChange, required, error }) {
   const label = PATIENT_FIELDS[name] || name;
-  const sel = options => <WSelect label={label} required={required} value={value || ''} onChange={onChange} options={options} error={error} size={size} />;
-  if (name === 'Nascimento') return <WInput label={label} required={required} type="date" value={value || ''} onChange={onChange} error={error} size={size} />;
-  if (name === 'Sexo') return sel(SEXO_OPTS);
-  if (name === 'Origem') return sel(ORIGEM_OPTS);
-  if (name === 'Tabela') return sel(TABELA_OPTS);
-  if (name === 'Prioridade') return sel(Object.values(PRIORITIES).map(p => p.label));
-  if (name === 'IndicadoPorSelecao') return sel(PROS.map(p => p.name));
+  if (name === 'Nascimento') return <WInput label={label} required={required} type="date" value={value || ''} onChange={onChange} error={error} />;
+  if (name === 'Sexo') return <WSelect label={label} required={required} value={value || ''} onChange={onChange} options={SEXO_OPTS} error={error} />;
+  if (name === 'Origem') return <WSelect label={label} required={required} value={value || ''} onChange={onChange} options={ORIGEM_OPTS} error={error} />;
+  if (name === 'Tabela') return <WSelect label={label} required={required} value={value || ''} onChange={onChange} options={TABELA_OPTS} error={error} />;
+  if (name === 'IndicadoPorSelecao') return <WSelect label={label} required={required} value={value || ''} onChange={onChange} options={PROS.map(p => p.name)} error={error} />;
   const ph = name === 'Email1' ? 'nome@email.com' : name === 'CPF' ? '000.000.000-00' : (name === 'Cel1' || name === 'Tel1') ? '(11) 90000-0000' : '';
-  return <WInput label={label} required={required} value={value || ''} onChange={onChange} error={error} placeholder={ph} size={size} />;
-}
-// dado que o paciente já tem no cadastro (vem preenchido no agendamento)
-function patientKnown(p, f) {
-  if (!p) return '';
-  if (f === 'Cel1') return p.phone || '';
-  if (f === 'Nascimento') return p.birth || '';
-  if (f === 'CPF') return cpfOf(p);
-  if (f === 'Prioridade') return (p.priority && PRIORITIES[p.priority]) ? PRIORITIES[p.priority].label : '';
-  return '';
+  return <WInput label={label} required={required} value={value || ''} onChange={onChange} error={error} placeholder={ph} />;
 }
 
 // stable section header (module scope so the form subtree never remounts)
 function Section({ icon, title, children }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, paddingBottom: 16, borderBottom: `1px solid ${WT.borderSub}` }}>
-      <span style={{ fontSize: 14, fontWeight: WT.wHead, color: WT.fg }}>{title}</span>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 16, borderBottom: `1px solid ${WT.borderSub}` }}>
+      <span style={{ fontSize: 13, fontWeight: WT.wHead, color: WT.fg }}>{title}</span>
       {children}
     </div>
   );
@@ -389,7 +328,7 @@ function Section({ icon, title, children }) {
 // linha "ícone à esquerda + controle" (estilo Rafael): campos sem label, ícone descreve o campo
 function IRow({ icon, title, children }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
       <WIcon name={icon} size={16} color={WT.muted} title={title} style={{ flex: 'none' }} />
       <div style={{ flex: 1, minWidth: 0, display: 'flex', gap: 8, alignItems: 'center' }}>{children}</div>
     </div>
@@ -406,12 +345,12 @@ function NotifRow({ n }) {
   else if (n.status === 'respondida') when = `Respondida · ${fmtNotifWhen(n.at)}`;
   else when = `${st.label} · ${fmtNotifWhen(n.at)}`;
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', borderTop: `1px solid ${WT.borderSub}` }}>
-      <span style={{ width: 32, height: 32, borderRadius: '50%', flex: 'none', background: ch.color + '2e', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: `1px solid ${WT.borderSub}` }}>
+      <span style={{ width: 30, height: 30, borderRadius: '50%', flex: 'none', background: ch.color + '1a', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
         <WIcon name={ch.icon} size={15} color={ch.color} />
       </span>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 14, fontWeight: WT.wEmph, color: WT.fg }}>{n.label}</div>
+        <div style={{ fontSize: 13.5, fontWeight: WT.wEmph, color: WT.fg }}>{n.label}</div>
         <div style={{ fontSize: 12, color: WT.muted }}>{ch.label} · {when}</div>
       </div>
       <WBadge type={st.badge} icon={st.icon}>{st.label}</WBadge>
@@ -423,7 +362,7 @@ function NotificationsSection({ appt }) {
   const ns = notifSummary(appt);
   return (
     <Section icon="bell-ring" title="Notificações ao paciente">
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 14, color: WT.fg2, marginTop: -2 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 13, color: WT.fg2, marginTop: -2 }}>
         <WIcon name={ns.received ? 'check-check' : 'clock'} size={15} color={ns.received ? WT.success : WT.muted} />
         <span><strong style={{ fontWeight: WT.wHead, color: WT.fg }}>{ns.received}</strong> recebida{ns.received !== 1 ? 's' : ''} de {ns.sent} enviada{ns.sent !== 1 ? 's' : ''}</span>
         {ns.scheduled > 0 && <span>· {ns.scheduled} agendada{ns.scheduled > 1 ? 's' : ''}</span>}
@@ -432,10 +371,10 @@ function NotificationsSection({ appt }) {
       </div>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         {list.length === 0
-          ? <div style={{ fontSize: 14, color: WT.muted, padding: '8px 0' }}>Nenhuma notificação para este agendamento.</div>
+          ? <div style={{ fontSize: 13, color: WT.muted, padding: '8px 0' }}>Nenhuma notificação para este agendamento.</div>
           : list.map((n, i) => <NotifRow key={n.key + i} n={n} />)}
       </div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: WT.muted }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: WT.muted }}>
         <WIcon name="info" size={12} color={WT.muted} />Enviadas por WhatsApp, SMS e e-mail conforme as preferências do paciente.
       </div>
     </Section>
@@ -449,7 +388,6 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
       patient: init.patient || null, procIds: init.procIds || (init.procId ? [init.procId] : []), proId: init.proId || PROS[0].id,
       date: init.date || TODAY, time: init.time || '08:00', local: PROS.find(p => p.id === (init.proId || PROS[0].id))?.room || UNITS[0],
       plano: false, convenio: '', tabela: '', valor: '', canal: 'Telefone', notas: '', paciente: {}, equip: init.equip || '', recur: init.recur || null,
-      retornoDe: init.retornoDe || (init.appt && init.appt.retornoDe) || null, retMotivo: (init.appt && init.appt.retMotivo) || '', _editId: init.appt ? init.appt.id : null,
     };
     const sumPrice = f.procIds.reduce((s, id) => s + ((PROCS[id] || {}).price || 0), 0);
     f.valor = f.procIds.length ? String(sumPrice.toFixed(2)) : '';
@@ -464,35 +402,18 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
   React.useEffect(() => { onPatientChange && onPatientChange(form.patient); }, [form.patient]);
   const reqEquipId = form.procIds.map(id => (PROCS[id] || {}).reqEquip).find(Boolean) || null;
   const [showEquip, setShowEquip] = React.useState(!!init.equip);
-  // equipamento padrão do procedimento: preenche só quando o campo está vazio; a recepção pode trocar
-  React.useEffect(() => { if (reqEquipId && !form.equip) upd({ equip: reqEquipId }); }, [reqEquipId]);
-  const equipInUse = (window.__ed && window.__ed.equip && form.equip) ? equipBusy(form.equip, form.date, form.time, totalDur || 30, form._editId) : null;
+  React.useEffect(() => { if (reqEquipId && form.equip !== reqEquipId) upd({ equip: reqEquipId }); }, [reqEquipId]);
 
   // when procedures change, auto-recompute the particular value (sum of prices)
-  const priceOf = ids => String(ids.reduce((s, id) => s + ((PROCS[id] || {}).price || 0), 0).toFixed(2));
-  const setProcs = ids => upd({ procIds: ids, valor: ids.length ? priceOf(ids) : form.valor });
-
-  // ---- retorno: origens do paciente na data escolhida ----
-  const retOn = retEnabled();
-  const pidF = form.patient && form.patient.patientId;
-  const origins = retOn && pidF ? retOrigins(pidF, form.date, window.__appts, form._editId) : [];
-  const selRet = retOn && form.procIds.some(isRetProc);
-  const roomOf = proId => (PROS.find(p => p.id === proId) || {}).room;
-  // "Agendar retorno com Dr(a). X": mesmo profissional, procedimento de retorno da origem, origem ligada
-  const pickRet = i => { upd({ retornoDe: i.o.id, retMotivo: '', proId: i.o.pro, local: roomOf(i.o.pro), procIds: [i.retProc], valor: priceOf([i.retProc]) }); setErrors(s => ({ ...s, retorno: undefined, procIds: undefined })); };
-  // período encerrado / falta no retorno: sugere consulta normal do procedimento de origem com o mesmo profissional
-  const pickConsult = i => upd({ retornoDe: null, retMotivo: '', proId: i.o.pro, local: roomOf(i.o.pro), procIds: [i.o.proc], valor: priceOf([i.o.proc]) });
+  const setProcs = ids => { const sum = ids.reduce((s, id) => s + ((PROCS[id] || {}).price || 0), 0); upd({ procIds: ids, valor: ids.length ? String(sum.toFixed(2)) : form.valor }); };
 
   // assemble configurable patient fields to render
   const pacObrig = (config.paciente.obrigar || []);
   const pacExib = (config.paciente.exibir || []);
-  // campos adicionais do agendamento: vêm de Configurações da Agenda
-  const campos = camposCfg();
-  const agObrig = campos.obrigar;
-  const agExib = campos.exibir;
-  // Tabela particular é desenhada em Pagamento, não entre os dados do paciente
-  const allFields = Array.from(new Set([...pacObrig, ...pacExib, ...agObrig, ...agExib])).filter(f => PATIENT_FIELDS[f] && f !== 'Tabela');
-  const patientFieldsToRender = [...CAMPOS_ORDEM.filter(f => allFields.includes(f)), ...allFields.filter(f => !CAMPOS_ORDEM.includes(f))];
+  const agObrig = (config.agendamento.obrigar || []);
+  const agExib = (config.agendamento.exibir || []);
+  const patientFieldsToRender = Array.from(new Set(['Cel1', 'Email1', ...pacObrig, ...pacExib, ...agObrig, ...agExib]
+    .filter(f => PATIENT_FIELDS[f])));
   const requiredSet = new Set([...pacObrig, ...agObrig]);
   const showTabela = requiredSet.has('Tabela') || pacExib.includes('Tabela') || agExib.includes('Tabela');
   const reqTabela = requiredSet.has('Tabela');
@@ -501,7 +422,7 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
   React.useEffect(() => {
     if (form.patient && form.patient.patientId) {
       const p = patientById(form.patient.patientId) || {};
-      setForm(s => ({ ...s, paciente: { ...s.paciente, Nascimento: s.paciente.Nascimento || p.birth, Cel1: s.paciente.Cel1 || p.phone, CPF: s.paciente.CPF || patientKnown(p, 'CPF'), Prioridade: s.paciente.Prioridade || patientKnown(p, 'Prioridade') } }));
+      setForm(s => ({ ...s, paciente: { ...s.paciente, Nascimento: s.paciente.Nascimento || p.birth, Cel1: s.paciente.Cel1 || p.phone } }));
     }
   }, [form.patient && form.patient.patientId]);
 
@@ -512,27 +433,14 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
     if (!form.date) e.date = 'Obrigatório';
     if (!form.time) e.time = 'Obrigatório';
     if (!form.local) e.local = 'Obrigatório';
-    if (equipInUse) e.equip = equipBusyText(equipInUse);
     if (!form.plano && !form.valor && form.valor !== '0') e.valor = 'Informe o valor';
     if (form.plano && !form.convenio) e.convenio = 'Selecione o convênio';
     if (!form.plano && showTabela && reqTabela && !form.tabela) e.tabela = 'Selecione a tabela particular';
-    // retorno: origem válida na data, profissional igual ou da mesma especialidade; sem origem → motivo obrigatório
-    if (selRet) {
-      const o = form.retornoDe ? (window.__appts || []).find(x => x.id === form.retornoDe) : null;
-      if (!o && !form.retMotivo) e.retorno = 'Escolha a consulta de origem ou informe o motivo';
-      if (o) {
-        const info = retOriginInfo(o, form.date, window.__appts, form._editId);
-        const oPro = PROS.find(p => p.id === o.pro); const nPro = PROS.find(p => p.id === form.proId);
-        if (!info || info.state === 'vencido') e.retorno = info ? `Fora do período de retorno: vale até ${retFmt(info.until)}` : `A data precisa ser depois da consulta de origem (${retFmt(o.date)})`;
-        else if (info.state !== 'valido') e.retorno = 'Esta consulta já tem retorno ligado a ela';
-        else if (oPro && nPro && oPro.id !== nPro.id && !specsOf(nPro).some(s => specsOf(oPro).includes(s))) e.retorno = `O retorno precisa ser com ${oPro.name} ou outro profissional de ${specsOf(oPro).join(', ')}`;
-      }
-    }
     // contact: at least one of Tel1/Cel1/Email1
     const hasContact = CONTACT_FIELDS.some(f => (form.paciente[f] || '').trim());
     if (!hasContact) e._contact = 'Informe ao menos um contato (telefone ou e-mail)';
     // configured required patient fields
-    requiredSet.forEach(f => { if (PATIENT_FIELDS[f] && f !== 'Tabela' && !(form.paciente[f] || '').toString().trim()) e['pac_' + f] = 'Obrigatório'; });
+    requiredSet.forEach(f => { if (PATIENT_FIELDS[f] && !(form.paciente[f] || '').toString().trim()) e['pac_' + f] = 'Obrigatório'; });
     return e;
   }
 
@@ -546,27 +454,26 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: '16px 16px 24px', display: 'flex', flexDirection: 'column', gap: 16, background: WT.raised }}>
+      <div style={{ flex: 1, minHeight: 0, overflow: 'auto', padding: '14px 16px 24px', display: 'flex', flexDirection: 'column', gap: 16, background: WT.raised }}>
         {errCount > 0 && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', borderRadius: WT.rM, background: WT.dangerSoft, border: `1px solid ${WT.borderDanger}`, color: WT.danger, fontSize: 14, fontWeight: WT.wEmph }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px', borderRadius: WT.rM, background: WT.dangerSoft, border: `1px solid ${WT.borderDanger}`, color: WT.danger, fontSize: 13, fontWeight: WT.wEmph }}>
             <WIcon name="alert-triangle" size={16} color={WT.danger} />
             {errCount} campo(s) precisam de atenção — seus dados foram mantidos.
           </div>
         )}
 
         {init.readOnly && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '8px 12px', borderRadius: WT.rM, background: WT.inset, border: `1px solid ${WT.border}`, fontSize: 14, color: WT.fg2, lineHeight: 1.45 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', borderRadius: WT.rM, background: WT.inset, border: `1px solid ${WT.border}`, fontSize: 13, color: WT.fg2, lineHeight: 1.45 }}>
             <div style={{ display: 'flex', gap: 8 }}><WIcon name="lock" size={15} color={WT.fg2} style={{ flex: 'none', marginTop: 2 }} /><span>{init.readOnly}</span></div>
             {init.onLinkedNew && <div><WButton variant="default" size="s" leadingIcon="link" label="Novo agendamento vinculado" onClick={init.onLinkedNew} /></div>}
           </div>
         )}
-        {init.linkedFrom && <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: WT.fg2 }}><WIcon name="link" size={14} color={WT.accent} />Vinculado ao agendamento de {dateUtil.fmtShortDate(init.linkedFrom.date)} às {init.linkedFrom.start}</div>}
+        {init.linkedFrom && <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: WT.fg2 }}><WIcon name="link" size={14} color={WT.accent} />Vinculado ao agendamento de {dateUtil.fmtShortDate(init.linkedFrom.date)} às {init.linkedFrom.start}</div>}
         <fieldset disabled={!!init.readOnly} style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16, opacity: init.readOnly ? 0.7 : 1 }}>
         <Section icon="user-round" title="Paciente">
-          <IRow icon="user-round" title="Paciente"><div style={{ flex: 1, minWidth: 0 }}><PatientAutocomplete compact locked={!!init.editing} value={form.patient} onSelect={p => upd({ patient: p, retornoDe: null, retMotivo: '' })} onNew={name => upd({ patient: { patientName: name, isNew: true }, retornoDe: null, retMotivo: '' })} error={errors.patient} /></div></IRow>
-          {!init.editing && origins.length > 0 && <div style={{ paddingLeft: 26 }}><RetornoBanner origins={origins} selectedId={form.retornoDe} onPick={pickRet} onConsult={pickConsult} /></div>}
+          <IRow icon="user-round" title="Paciente"><div style={{ flex: 1, minWidth: 0 }}><PatientAutocomplete compact locked={!!init.editing} value={form.patient} onSelect={p => upd({ patient: p })} onNew={name => upd({ patient: { patientName: name, isNew: true } })} error={errors.patient} /></div></IRow>
           {form.patient && form.patient.isNew && (
-            <div style={{ fontSize: 12, color: WT.fg2, display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 26 }}><WIcon name="info" size={13} color={WT.accent} />Novo cadastro — preencha os dados exigidos pela clínica.</div>
+            <div style={{ fontSize: 12, color: WT.fg2, display: 'flex', alignItems: 'center', gap: 6, paddingLeft: 26 }}><WIcon name="info" size={13} color={WT.accent} />Novo cadastro — preencha os dados exigidos pela clínica.</div>
           )}
           {errors._contact && <div style={{ fontSize: 12, color: WT.danger, display: 'flex', alignItems: 'center', gap: 4, paddingLeft: 26 }}><WIcon name="alert-circle" size={12} color={WT.danger} />{errors._contact}</div>}
           <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr)', gap: 8, paddingLeft: 26 }}>
@@ -583,20 +490,20 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
             <WInput value={form.time} onChange={v => upd({ time: v })} suffixIcon="clock" error={errors.time} style={{ flex: 1, minWidth: 0 }} />
           </IRow>
           {window.__mvp
-            ? <IRow icon="door-open" title="Local / sala (definido pela grade)"><span style={{ flex: 1, minWidth: 0, fontSize: 14, color: WT.fg2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{form.local || '—'}</span></IRow>
+            ? <IRow icon="door-open" title="Local / sala (definido pela grade)"><span style={{ flex: 1, minWidth: 0, fontSize: 13, color: WT.fg2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{form.local || '—'}</span></IRow>
             : <IRow icon="door-open" title="Local / sala"><WSelect value={form.local} onChange={v => upd({ local: v })} options={ROOMS.map(r => r.name)} error={errors.local} placeholder="" style={{ flex: 1, minWidth: 0 }} /></IRow>}
           <IRow icon="stethoscope" title="Procedimentos"><div style={{ flex: 1, minWidth: 0 }}><ProcMultiSelect compact required value={form.procIds} onChange={setProcs} error={errors.procIds} options={PROC_LIST} /></div></IRow>
-          {form.procIds.length > 0 && <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 26 }}><WIcon name="clock" size={12} color={WT.muted} /><span style={{ fontSize: 12, color: WT.muted }}>Duração total {totalDur} min · cor pelo 1º procedimento</span></div>}
-          {selRet && <RetornoOrigemField form={form} upd={patch => { upd(patch); setErrors(s => ({ ...s, retorno: undefined })); }} origins={origins} error={errors.retorno} />}
+          {form.procIds.length > 0 && <div style={{ display: 'flex', alignItems: 'center', gap: 6, paddingLeft: 26 }}><WIcon name="clock" size={12} color={WT.muted} /><span style={{ fontSize: 11.5, color: WT.muted }}>Duração total {totalDur} min · cor pelo 1º procedimento</span></div>}
           {!window.__mvp && !init.editing && <IRow icon="repeat" title="Repetição"><RecurrenceSelect bare date={form.date} value={form.recur} onChange={v => upd({ recur: v })} /></IRow>}
-          {init.editing && init.appt && init.appt.series && <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: WT.fg2, paddingLeft: 26 }}><WIcon name="repeat" size={14} color={WT.accent} />{rcLabel(init.appt.seriesRule)} · {init.scope === 'all' ? 'editando toda a série' : init.scope === 'following' ? 'editando esta e as seguintes' : 'editando só esta ocorrência'}</div>}
+          {init.editing && init.appt && init.appt.series && <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: WT.fg2, paddingLeft: 26 }}><WIcon name="repeat" size={14} color={WT.accent} />{rcLabel(init.appt.seriesRule)} · {init.scope === 'all' ? 'editando toda a série' : init.scope === 'following' ? 'editando esta e as seguintes' : 'editando só esta ocorrência'}</div>}
           {window.__ed && window.__ed.equip && ((showEquip || form.equip || reqEquipId)
             ? <IRow icon="wrench" title="Equipamento">
-                <WSelect value={form.equip} onChange={v => upd({ equip: v })} options={[{ value: '', label: 'Nenhum' }, ...EQUIP.map(e => ({ value: e.id, label: e.name }))]} placeholder="Vincular equipamento…" error={equipInUse ? equipBusyText(equipInUse) : undefined} style={{ flex: 1, minWidth: 0 }} />
-                {reqEquipId && form.equip === reqEquipId && <WIcon name="info" size={14} color={WT.accent} title="Equipamento padrão do procedimento selecionado" />}
-                <WIconButton name="x" dim={28} title="Remover equipamento" onClick={() => { upd({ equip: '' }); setShowEquip(false); }} />
+                <WSelect value={form.equip} onChange={v => upd({ equip: v })} options={[{ value: '', label: 'Nenhum' }, ...EQUIP.map(e => ({ value: e.id, label: e.name }))]} placeholder="Vincular equipamento…" style={{ flex: 1, minWidth: 0 }} />
+                {reqEquipId
+                  ? <WIcon name="info" size={14} color={WT.accent} title="Equipamento exigido pelo procedimento selecionado" />
+                  : <WIconButton name="x" dim={28} title="Remover equipamento" onClick={() => { upd({ equip: '' }); setShowEquip(false); }} />}
               </IRow>
-            : <IRow icon="wrench" title="Equipamento"><button type="button" onClick={() => setShowEquip(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 8, height: 32, padding: '0 8px', borderRadius: WT.rM, border: `1px dashed ${WT.borderHover}`, background: 'transparent', cursor: 'pointer', fontFamily: WT.font, fontSize: 14, fontWeight: WT.wEmph, color: WT.accent }}><WIcon name="plus" size={14} color={WT.accent} />Adicionar equipamento</button></IRow>)}
+            : <IRow icon="wrench" title="Equipamento"><button type="button" onClick={() => setShowEquip(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, height: 30, padding: '0 10px', borderRadius: WT.rM, border: `1px dashed ${WT.borderHover}`, background: 'transparent', cursor: 'pointer', fontFamily: WT.font, fontSize: 13, fontWeight: WT.wEmph, color: WT.accent }}><WIcon name="plus" size={14} color={WT.accent} />Adicionar equipamento</button></IRow>)}
         </Section>
 
         <Section icon="banknote" title="Pagamento">
@@ -616,7 +523,7 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
         {init.appt && <NotificationsSection appt={init.appt} />}
       </div>
 
-      <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 8, padding: 16, borderTop: `1px solid ${WT.border}`, background: WT.raised }}>
+      <div style={{ flex: 'none', display: 'flex', alignItems: 'center', gap: 8, padding: 14, borderTop: `1px solid ${WT.border}`, background: WT.raised }}>
         <WButton variant="default" label={init.readOnly ? 'Fechar' : 'Cancelar'} onClick={onCancel} />
         <span style={{ flex: 1 }} />
         {!init.readOnly && <WButton variant="primary" leadingIcon="check" label="Salvar" onClick={() => submit(false)} />}
@@ -641,17 +548,17 @@ function PatientTabBar({ tab, setTab, hasPatient, isNewPt, perms, pid }) {
   // botões (não abas): no agendamento mostra Ficha · Histórico · Conta; fora dele, "Agendamento" volta ao formulário
   const shown = tabs.filter(t => t.id !== 'agendamento' || tab !== 'agendamento');
   return (
-    <div style={{ display: 'flex', gap: 8, padding: '4px 16px 8px', borderBottom: `1px solid ${WT.borderSub}`, background: WT.raised, flex: 'none' }}>
+    <div style={{ display: 'flex', gap: 6, padding: '4px 16px 10px', borderBottom: `1px solid ${WT.borderSub}`, background: WT.raised, flex: 'none' }}>
       {shown.map(t => {
         const active = tab === t.id;
         return (
           <button key={t.id} aria-pressed={active} disabled={t.disabled} title={t.disabled ? t.hint : legacy && t.id !== 'agendamento' ? 'Abre a tela do paciente no Feegow (nova aba)' : undefined}
             onClick={() => { if (t.disabled) return; if (legacy && t.id !== 'agendamento') { window.open(legacyPatientUrl(pid, t.id), '_blank', 'noopener'); return; } setTab(t.id); }}
-            onMouseEnter={e => { if (!t.disabled && !active) e.currentTarget.style.background = WT.hover; }} onMouseLeave={e => { if (!active) e.currentTarget.style.background = '#ffffff'; }}
+            onMouseEnter={e => { if (!t.disabled && !active) e.currentTarget.style.background = WT.hover; }} onMouseLeave={e => { if (!active) e.currentTarget.style.background = '#fff'; }}
             style={{
-              flex: 1, minWidth: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, height: 32, padding: '0 8px', borderRadius: WT.rM,
-              border: `1px solid ${active ? WT.borderAccent : WT.border}`, background: active ? WT.accentSoft : '#ffffff', boxShadow: active ? 'none' : WT.shEmphasis,
-              cursor: t.disabled ? 'not-allowed' : 'pointer', fontFamily: WT.font, fontSize: 14, fontWeight: WT.wEmph, whiteSpace: 'nowrap',
+              flex: 1, minWidth: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 6, height: 30, padding: '0 8px', borderRadius: WT.rM,
+              border: `1px solid ${active ? WT.borderAccent : WT.border}`, background: active ? WT.accentSoft : '#fff', boxShadow: active ? 'none' : WT.shEmphasis,
+              cursor: t.disabled ? 'not-allowed' : 'pointer', fontFamily: WT.font, fontSize: 13, fontWeight: WT.wEmph, whiteSpace: 'nowrap',
               color: t.disabled ? WT.placeholder : (active ? WT.accent : WT.fg),
             }}>
             <WIcon name={t.id === 'agendamento' ? 'arrow-left' : t.icon} size={14} color={t.disabled ? WT.placeholder : (active ? WT.accent : WT.muted)} />
@@ -674,7 +581,7 @@ function AuditTrailDrawer({ appt, compact, onClose }) {
   return (
     <div onMouseDown={onClose} style={{ position: 'fixed', inset: 0, background: WT.backdrop || '#25282880', zIndex: 1200, display: 'flex', justifyContent: useSheet ? 'center' : 'flex-end', alignItems: useSheet ? 'flex-end' : 'stretch' }}>
       <div onMouseDown={e => e.stopPropagation()} style={{ background: WT.raised, display: 'flex', flexDirection: 'column', boxShadow: WT.shDialog, width, height: useSheet ? '88%' : '100%', maxWidth: '100%', borderRadius: useSheet ? '16px 16px 0 0' : 0, animation: useSheet ? 'sheetUp .22s ease' : 'drawerIn .2s ease', overflow: 'hidden' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '16px 16px', borderBottom: `1px solid ${WT.borderSub}`, flex: 'none' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '14px 16px', borderBottom: `1px solid ${WT.borderSub}`, flex: 'none' }}>
           <WIcon name="history" size={18} color={WT.accent} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: 16, fontWeight: WT.wHead, color: WT.fg }}>Histórico de alterações</div>
@@ -682,21 +589,21 @@ function AuditTrailDrawer({ appt, compact, onClose }) {
           </div>
           <WIconButton name="x" onClick={onClose} />
         </div>
-        <div style={{ flex: 1, overflowY: 'auto', padding: '16px 16px 32px' }}>
+        <div style={{ flex: 1, overflowY: 'auto', padding: '16px 18px 28px' }}>
           {log.length === 0
-            ? <div style={{ fontSize: 14, color: WT.muted }}>Nenhuma alteração registrada.</div>
+            ? <div style={{ fontSize: 13, color: WT.muted }}>Nenhuma alteração registrada.</div>
             : (
               <div style={{ position: 'relative', display: 'flex', flexDirection: 'column' }}>
                 <div style={{ position: 'absolute', left: 14, top: 6, bottom: 6, width: 2, background: WT.borderSub }} />
                 {log.map((e, i) => (
-                  <div key={i} style={{ position: 'relative', display: 'flex', gap: 16, paddingBottom: i === log.length - 1 ? 0 : 18 }}>
-                    <span style={{ width: 32, height: 32, borderRadius: '50%', flex: 'none', background: e.color + '2e', border: `2px solid ${WT.raised}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', zIndex: 1 }}>
+                  <div key={i} style={{ position: 'relative', display: 'flex', gap: 14, paddingBottom: i === log.length - 1 ? 0 : 18 }}>
+                    <span style={{ width: 30, height: 30, borderRadius: '50%', flex: 'none', background: e.color + '1a', border: `2px solid ${WT.raised}`, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', zIndex: 1 }}>
                       <WIcon name={e.icon} size={15} color={e.color} />
                     </span>
                     <div style={{ flex: 1, minWidth: 0, paddingTop: 2 }}>
-                      <div style={{ fontSize: 14, fontWeight: WT.wEmph, color: WT.fg }}>{e.title}</div>
-                      {e.detail && <div style={{ fontSize: 12, color: WT.fg2, marginTop: 1 }}>{e.detail}</div>}
-                      <div style={{ fontSize: 12, color: WT.muted, marginTop: 3, display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+                      <div style={{ fontSize: 13.5, fontWeight: WT.wEmph, color: WT.fg }}>{e.title}</div>
+                      {e.detail && <div style={{ fontSize: 12.5, color: WT.fg2, marginTop: 1 }}>{e.detail}</div>}
+                      <div style={{ fontSize: 11.5, color: WT.muted, marginTop: 3, display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
                         <WIcon name="user" size={11} color={WT.muted} />{e.actor}<span style={{ opacity: .5 }}>·</span>{fmtWhen(e.when)}
                       </div>
                     </div>
@@ -727,9 +634,9 @@ function BookingHost({ init, config, flow, compact, perms, appts, flash, onCance
 
   const editing = !!init.editing && !!init.appt;
   const Header = (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 8px 8px 16px', flex: 'none' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 10px 6px 16px', flex: 'none' }}>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 16, fontWeight: WT.wHead, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ptName || title}</div>
+        <div style={{ fontSize: 15, fontWeight: WT.wHead, color: WT.fg, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ptName || title}</div>
         <div style={{ fontSize: 12, color: WT.muted }}>{ptName ? title + ' · ' : ''}{fmtLongDate(init.date || TODAY)}{init.time ? ` · ${init.time}` : ''}</div>
       </div>
       {editing && <WButton variant="default" size="s" leadingIcon="history" label="Alterações" onClick={() => setShowAudit(true)} />}
@@ -741,7 +648,7 @@ function BookingHost({ init, config, flow, compact, perms, appts, flash, onCance
   // só os tipos que o usuário tem permissão de criar
   const kindOpts = [{ value: 'agendamento', label: 'Agendamento', perm: 'book' }, { value: 'bloqueio', label: 'Bloqueio', perm: 'block' }, { value: 'encaixe', label: 'Encaixe', perm: 'fitin' }].filter(o => permOf(o.perm));
   const KindBar = !init.editing && !init.block && kindOpts.length > 1 && (
-    <div style={{ flex: 'none', padding: '8px 16px 8px' }}>
+    <div style={{ flex: 'none', padding: '8px 16px 10px' }}>
       <WSegmented value={kind} onChange={setKind} options={kindOpts} />
     </div>
   );
