@@ -17,8 +17,42 @@ function ProcPrice({ id, tabela, proId }) {
   return <span data-proc-price={id} title={changed ? `Valor do cadastro: ${brl(base)}` : undefined} style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', ...(changed ? { color: WT.fg, fontWeight: WT.wEmph } : null) }}> · {brl(v)}</span>;
 }
 
+// ---- Duração do agendamento: soma dos procedimentos, com edição manual ------
+// auto = soma dos procedimentos (ou intervalo da grade); value = minutos digitados (null = automático)
+const DUR_MIN = 5, DUR_MAX = 999;
+function DurEdit({ auto, value, onChange }) {
+  const [editing, setEditing] = React.useState(false);
+  const [txt, setTxt] = React.useState('');
+  const skip = React.useRef(false);
+  const dur = value || auto;
+  const n = /^\d+$/.test(txt) ? parseInt(txt, 10) : NaN;
+  const bad = !(n >= DUR_MIN && n <= DUR_MAX);
+  const open = () => { skip.current = false; setTxt(String(dur || '')); setEditing(true); };
+  const commit = () => { if (skip.current || bad) return; skip.current = true; onChange(n === auto ? null : n); setEditing(false); };
+  if (editing) return (
+    <span data-dur-editing style={{ display: 'inline-flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+      <input data-dur-input autoFocus value={txt} inputMode="numeric" aria-label="Duração em minutos" onFocus={e => e.target.select()}
+        onChange={e => setTxt(e.target.value.replace(/\D/g, '').slice(0, 3))} onBlur={commit}
+        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); commit(); } if (e.key === 'Escape') { e.stopPropagation(); skip.current = true; setEditing(false); } }}
+        style={{ width: 52, height: 28, padding: '0 8px', borderRadius: WT.rM, border: `1px solid ${bad ? WT.borderDanger : WT.accent}`, outline: 'none', font: `${WT.wBody} 14px ${WT.font}`, color: WT.fg, textAlign: 'right', fontVariantNumeric: 'tabular-nums', background: '#ffffff' }} />
+      <span>min</span>
+      <WIconButton name="check" dim={28} size={14} title="Confirmar duração" color={bad ? WT.muted : WT.accent} onClick={commit} />
+      {bad && <span data-dur-error style={{ color: WT.danger }}>De {DUR_MIN} a {DUR_MAX} min</span>}
+    </span>
+  );
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, whiteSpace: 'nowrap' }}>
+      <span data-dur style={value ? { color: WT.fg, fontWeight: WT.wEmph } : null}>{dur} min</span>
+      {value ? <span data-dur-manual style={{ color: WT.muted }}>(editado)</span> : null}
+      <WIconButton name="pencil" dim={24} size={13} title="Editar duração" onClick={open} />
+      {value ? <WIconButton name="rotate-ccw" dim={24} size={13} title={`Voltar ao tempo dos procedimentos (${auto} min)`} onClick={() => onChange(null)} /> : null}
+    </span>
+  );
+}
+
 // ---- Multi-procedure picker (chips + add dropdown + running total) ----------
-function ProcMultiSelect({ value, onChange, options, error, label, required, hint, compact, tabela, proId, prices }) {
+// onDur ligado: o resumo aparece desde o 1º procedimento e a duração ganha o botão de editar
+function ProcMultiSelect({ value, onChange, options, error, label, required, hint, compact, tabela, proId, prices, dur, autoDur, onDur }) {
   const sel = value || [];
   const avail = options.filter(p => !sel.includes(p.id));
   const totalDur = sel.reduce((s, id) => s + ((PROCS[id] || {}).dur || 0), 0);
@@ -66,10 +100,13 @@ function ProcMultiSelect({ value, onChange, options, error, label, required, hin
           )}
         </div>
       )}
-      {sel.length > 1 && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: WT.fg2, padding: '4px 4px 0' }}>
+      {(onDur ? sel.length > 0 : sel.length > 1) && (
+        <div data-proc-summary style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, fontSize: 12, color: WT.fg2, padding: '4px 4px 0' }}>
           <WIcon name="layers" size={13} color={WT.accent} />
-          <strong style={{ fontWeight: WT.wEmph, color: WT.fg }}>{sel.length} procedimentos</strong> · {totalDur} min{totalPrice ? ` · ${brl(totalPrice)}` : ''}
+          <strong style={{ fontWeight: WT.wEmph, color: WT.fg }}>{sel.length} {sel.length === 1 ? 'procedimento' : 'procedimentos'}</strong>
+          <span>·</span>
+          {onDur ? <DurEdit auto={autoDur != null ? autoDur : totalDur} value={dur} onChange={onDur} /> : <span>{totalDur} min</span>}
+          {totalPrice ? <span>· {brl(totalPrice)}</span> : null}
         </div>
       )}
     </div>
@@ -146,6 +183,7 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
   const proOptions = ctx.proOptions && ctx.proOptions.length ? ctx.proOptions : PROS.map(p => p.id);
   const [patient, setPatient] = React.useState(null);
   const [procIds, setProcIds] = React.useState([]);
+  const [durMan, setDurMan] = React.useState(null); // duração digitada (null = tempo dos procedimentos)
   const [time, setTime] = React.useState(ctx.time);
   const [pay, setPay] = React.useState('particular'); // 'particular' | 'convenio'
   const [conv, setConv] = React.useState('');
@@ -180,6 +218,8 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
   const needPrepay = faltasTh > 0 && noShows >= faltasTh;
   const askParentesco = cfgGet('ExibirParentescoPacienteAgendar');
   const totalDur = procIds.reduce((s, id) => s + ((PROCS[id] || {}).dur || 0), 0);
+  const autoDur = totalDur || gradeSlotAt(proId, ctx.date, time) || 30;
+  const effDur = durMan || autoDur;
   const totalPrice = procsPrice(procIds, tab, proId);
   const grade = gradeAt(proId, ctx.date, time);
   // procedimentos permitidos pela grade do médico nesse horário
@@ -196,8 +236,8 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
   // clear incompatible procedures when the grade changes
   React.useEffect(() => { if (grade && grade.procs) setProcIds(ids => ids.filter(id => grade.procs.includes(id))); }, [time]);
   // mantém o placeholder no grid sincronizado com horário + duração em criação
-  React.useEffect(() => { onDraft && onDraft({ time, dur: totalDur || gradeSlotAt(proId, ctx.date, time) || 30 }); }, [time, totalDur]);
-  const equipInUse = edEquip && equip ? equipBusy(equip, ctx.date, time, totalDur || 30) : null;
+  React.useEffect(() => { onDraft && onDraft({ time, dur: effDur }); }, [time, effDur]);
+  const equipInUse = edEquip && equip ? equipBusy(equip, ctx.date, time, effDur) : null;
   const [wlSrc, setWlSrc] = React.useState(null); // entrada da lista de espera escolhida aqui
   const [recur, setRecur] = React.useState(null); // regra de recorrência (null = não se repete)
   const [wlOpen, setWlOpen] = React.useState(false); const wlBtnRef = React.useRef(null);
@@ -207,7 +247,7 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
     return h.entries.filter(e => !g || !g.procs || g.procs.includes(e.proc));
   }, [ctx.proId, ctx.date, ctx.time]);
   const save = () => {
-    if (qSelRet && patient) { onMore({ ...ctx, patient, procIds, time, tabela: pay === 'particular' ? tab : undefined }); return; }
+    if (qSelRet && patient) { onMore({ ...ctx, patient, procIds, time, dur: durMan, tabela: pay === 'particular' ? tab : undefined }); return; }
     const e = {};
     if (!patient) e.patient = 'Selecione um paciente';
     if (!proId) e.pro = 'Selecione o profissional';
@@ -222,7 +262,7 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
     if (cardExpired && requireValidCard) e.conv = `Carteirinha vencida em ${ptRec.cardExp} — atualize o cadastro para agendar por convênio`;
     if (needPrepay && !prepaid) e.prepay = 'Confirme o pagamento antecipado para agendar';
     if (Object.keys(e).length) { setErr(e); return; }
-    onSave({ ...ctx, proId, patient, procIds, time, equip: edEquip ? (equip || null) : null, payPlano: pay === 'convenio', payConv: pay === 'convenio' ? conv : 'Particular', tabela: tab || null, wlId: wlSrc && wlSrc.id, recur });
+    onSave({ ...ctx, proId, patient, procIds, time, equip: edEquip ? (equip || null) : null, payPlano: pay === 'convenio', payConv: pay === 'convenio' ? conv : 'Particular', tabela: tab || null, wlId: wlSrc && wlSrc.id, recur, dur: durMan });
   };
   return (
     <WPopover anchorRect={anchorRect} onClose={onClose} width={340}>
@@ -311,7 +351,7 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
           <WSelect label="Tabela particular" required value={tab} onChange={v => { setTabela(v); setErr(s => ({ ...s, tabela: undefined })); }} size="l" placeholder="Selecione a tabela"
             options={tabelaOpts(proId, true)} error={err.tabela} />
         )}
-        <ProcMultiSelect label="Procedimentos" required value={procIds} onChange={setProcIds} error={err.proc} tabela={tab} proId={proId} prices={pay === 'particular'}
+        <ProcMultiSelect label="Procedimentos" required value={procIds} onChange={ids => { setProcIds(ids); setDurMan(null); }} dur={durMan} autoDur={autoDur} onDur={setDurMan} error={err.proc} tabela={tab} proId={proId} prices={pay === 'particular'}
           hint={grade && grade.procs ? 'limitado pela grade' : null} options={allowedProcs} />
         {procIds.some(isTeleProc) && <TeleNote proId={proId} />}
         {qSelRet && <span style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: WT.fg2 }}><WIcon name="rotate-ccw" size={13} color={WT.accent} style={{ marginTop: 1 }} />Retorno precisa da consulta de origem. Continuar abre o formulário completo.</span>}
@@ -351,7 +391,7 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
         )}
         <div style={{ display: 'flex', gap: 12 }}>
           <WInput label="Horário" value={time} onChange={setTime} suffixIcon="clock" size="l" style={{ width: 110 }} />
-          {procIds.length > 0 && <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}><WLabel>Resumo</WLabel><div style={{ height: 44, display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: WT.fg2 }}><WBadge type="neutral"><span style={{ color: WT.fg2 }}>{totalDur} min</span></WBadge>{pay === 'particular' ? <span data-quick-total>{totalPrice ? brl(totalPrice) : 'Sem cobrança'}{tab && !tabReq ? <span style={{ color: WT.muted }}> · Tabela {tabelaName(tab)}</span> : null}</span> : <span style={{ color: WT.muted }}>Coberto pelo convênio</span>}</div></div>}
+          {procIds.length > 0 && <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}><WLabel>Resumo</WLabel><div style={{ height: 44, display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: WT.fg2 }}><WBadge type="neutral"><span data-quick-dur style={{ color: WT.fg2 }}>{effDur} min</span></WBadge>{pay === 'particular' ? <span data-quick-total>{totalPrice ? brl(totalPrice) : 'Sem cobrança'}{tab && !tabReq ? <span style={{ color: WT.muted }}> · Tabela {tabelaName(tab)}</span> : null}</span> : <span style={{ color: WT.muted }}>Coberto pelo convênio</span>}</div></div>}
         </div>
         {!window.__mvp && <RecurrenceSelect date={ctx.date || TODAY} value={recur} onChange={setRecur} />}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, ...((window.__ed && window.__ed.conv) ? null : { display: 'none' }) }}>
@@ -367,7 +407,7 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
         </div>
       </div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 12, borderTop: `1px solid ${WT.borderSub}`, background: WT.inset, flex: 'none' }}>
-        <WButton variant="plain" leadingIcon="settings-2" label="Mais opções" onClick={() => onMore({ ...ctx, patient, procIds, time, tabela: pay === 'particular' ? tab : undefined })} />
+        <WButton variant="plain" leadingIcon="settings-2" label="Mais opções" onClick={() => onMore({ ...ctx, patient, procIds, time, dur: durMan, tabela: pay === 'particular' ? tab : undefined })} />
         <span style={{ flex: 1 }} />
         <WButton variant="primary" leadingIcon={qSelRet ? 'arrow-right' : 'check'} label={qSelRet ? 'Continuar' : 'Salvar'} onClick={save} />
       </div>
@@ -479,6 +519,8 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
     if (!tabelaValid(f.tabela, f.proId)) f.tabela = '';
     const sumPrice = a0 && a0.price != null ? a0.price : procsPrice(f.procIds, f.tabela, f.proId);
     f.valor = f.procIds.length ? String(sumPrice.toFixed(2)) : '';
+    // duração digitada: a do agendamento (edição) ou a que veio do agendamento rápido; null = tempo dos procedimentos
+    f.dur = (a0 ? (a0.durManual ? a0.dur : null) : init.dur) || null;
     return f;
   });
   const [errors, setErrors] = React.useState({});
@@ -486,13 +528,15 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
   const upd = patch => setForm(s => ({ ...s, ...patch }));
   const updPac = (k, v) => setForm(s => ({ ...s, paciente: { ...s.paciente, [k]: v } }));
   const totalDur = form.procIds.reduce((s, id) => s + ((PROCS[id] || {}).dur || 0), 0);
-  React.useEffect(() => { onDraft && onDraft({ time: form.time, dur: totalDur || 30 }); }, [form.time, totalDur]);
+  const autoDur = totalDur || gradeSlotAt(form.proId, form.date, form.time) || 30;
+  const effDur = form.dur || autoDur;
+  React.useEffect(() => { onDraft && onDraft({ time: form.time, dur: effDur }); }, [form.time, effDur]);
   React.useEffect(() => { onPatientChange && onPatientChange(form.patient); }, [form.patient]);
   const reqEquipId = form.procIds.map(id => (PROCS[id] || {}).reqEquip).find(Boolean) || null;
   const [showEquip, setShowEquip] = React.useState(!!init.equip);
   // equipamento padrão do procedimento: preenche só quando o campo está vazio; a recepção pode trocar
   React.useEffect(() => { if (reqEquipId && !form.equip) upd({ equip: reqEquipId }); }, [reqEquipId]);
-  const equipInUse = (window.__ed && window.__ed.equip && form.equip) ? equipBusy(form.equip, form.date, form.time, totalDur || 30, form._editId) : null;
+  const equipInUse = (window.__ed && window.__ed.equip && form.equip) ? equipBusy(form.equip, form.date, form.time, effDur, form._editId) : null;
 
   // tabela particular em vigor: só em agendamento particular e com o campo exibido (ou quando o agendamento já tem tabela)
   const camposTab = camposCfg();
@@ -501,7 +545,7 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
   const tab = !form.plano && showTabela ? form.tabela : '';
   // o valor do agendamento é a soma dos procedimentos na tabela; recalcula quando mudam os procedimentos, a tabela ou o pagador
   const priceOf = (ids, t = tab, pro = form.proId) => String(procsPrice(ids, t, pro).toFixed(2));
-  const setProcs = ids => upd({ procIds: ids, valor: ids.length ? priceOf(ids) : form.valor });
+  const setProcs = ids => upd({ procIds: ids, dur: null, valor: ids.length ? priceOf(ids) : form.valor });
   // trocar a tabela troca o valor, mesmo que alguém tenha digitado outro
   const setTabela = v => { upd({ tabela: v, _tabDropped: null, valor: form.procIds.length ? priceOf(form.procIds, v) : form.valor }); setErrors(s => ({ ...s, tabela: undefined })); };
   // tabela limitada a outra unidade não acompanha a troca de profissional; a lista de preços pode valer só para alguns profissionais
@@ -527,9 +571,9 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
   const selRet = retOn && form.procIds.some(isRetProc);
   const roomOf = proId => (PROS.find(p => p.id === proId) || {}).room;
   // "Agendar retorno com Dr(a). X": mesmo profissional, procedimento de retorno da origem, origem ligada
-  const pickRet = i => { upd({ retornoDe: i.o.id, retMotivo: '', proId: i.o.pro, local: roomOf(i.o.pro), procIds: [i.retProc], valor: priceOf([i.retProc], tab, i.o.pro), ...tabPatch(i.o.pro, [i.retProc]) }); setErrors(s => ({ ...s, retorno: undefined, procIds: undefined })); };
+  const pickRet = i => { upd({ retornoDe: i.o.id, retMotivo: '', proId: i.o.pro, local: roomOf(i.o.pro), procIds: [i.retProc], dur: null, valor: priceOf([i.retProc], tab, i.o.pro), ...tabPatch(i.o.pro, [i.retProc]) }); setErrors(s => ({ ...s, retorno: undefined, procIds: undefined })); };
   // período encerrado / falta no retorno: sugere consulta normal do procedimento de origem com o mesmo profissional
-  const pickConsult = i => upd({ retornoDe: null, retMotivo: '', proId: i.o.pro, local: roomOf(i.o.pro), procIds: [i.o.proc], valor: priceOf([i.o.proc], tab, i.o.pro), ...tabPatch(i.o.pro, [i.o.proc]) });
+  const pickConsult = i => upd({ retornoDe: null, retMotivo: '', proId: i.o.pro, local: roomOf(i.o.pro), procIds: [i.o.proc], dur: null, valor: priceOf([i.o.proc], tab, i.o.pro), ...tabPatch(i.o.pro, [i.o.proc]) });
 
   // assemble configurable patient fields to render
   const pacObrig = (config.paciente.obrigar || []);
@@ -635,8 +679,8 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
           {window.__mvp
             ? <IRow icon="door-open" title="Local / sala (definido pela grade)"><span style={{ flex: 1, minWidth: 0, fontSize: 14, color: WT.fg2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{form.local || '—'}</span></IRow>
             : <IRow icon="door-open" title="Local / sala"><WSelect value={form.local} onChange={v => upd({ local: v })} options={ROOMS.map(r => r.name)} error={errors.local} placeholder="" style={{ flex: 1, minWidth: 0 }} /></IRow>}
-          <IRow icon="stethoscope" title="Procedimentos"><div style={{ flex: 1, minWidth: 0 }}><ProcMultiSelect compact required value={form.procIds} onChange={setProcs} error={errors.procIds} options={PROC_LIST} tabela={tab} proId={form.proId} prices={!form.plano} /></div></IRow>
-          {form.procIds.length > 0 && <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 26 }}><WIcon name="clock" size={12} color={WT.muted} /><span style={{ fontSize: 12, color: WT.muted }}>Duração total {totalDur} min · cor pelo 1º procedimento</span></div>}
+          <IRow icon="stethoscope" title="Procedimentos"><div style={{ flex: 1, minWidth: 0 }}><ProcMultiSelect compact required value={form.procIds} onChange={setProcs} dur={form.dur} autoDur={autoDur} onDur={v => upd({ dur: v })} error={errors.procIds} options={PROC_LIST} tabela={tab} proId={form.proId} prices={!form.plano} /></div></IRow>
+          {form.procIds.length > 1 && <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 26 }}><span style={{ fontSize: 12, color: WT.muted }}>Cor do agendamento pelo 1º procedimento</span></div>}
           {teleSel && !init.appt && <TeleNote proId={form.proId} style={{ paddingLeft: 26 }} />}
           {selRet && <RetornoOrigemField form={form} upd={patch => { upd(patch); setErrors(s => ({ ...s, retorno: undefined })); }} origins={origins} error={errors.retorno} />}
           {!window.__mvp && !init.editing && <IRow icon="repeat" title="Repetição"><RecurrenceSelect bare date={form.date} value={form.recur} onChange={v => upd({ recur: v })} /></IRow>}
