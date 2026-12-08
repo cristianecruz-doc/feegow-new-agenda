@@ -273,12 +273,14 @@ function App() {
   function onQuickSave(payload) {
     guard(rulePast([payload.date || state.date], 'criar'), () => quickSaveNow(payload));
   }
+  // teleconsulta com link da Feegow: o aviso de "salvo" traz o botão para copiar o link
+  const teleToast = na => { const ti = teleInfo(na); return ti && ti.url ? { dur: 8000, action: { label: 'Copiar link da telemedicina', onClick: () => { copyText(ti.url).then(ok => flash(ok ? 'Link copiado para a área de transferência.' : 'Não foi possível copiar. Abra o agendamento para copiar o link.', ok ? {} : { tone: 'danger' })); } } } : {}; };
   function quickSaveNow(payload) {
     setQuick(null); setDraft(null);
     createFromPayload(payload, (na, n) => {
       if (payload.wlId) setWl(s => s.filter(x => x.id !== payload.wlId));
       const pt = patientById(na.pt) || { name: na._patientName || 'Paciente' };
-      flash(n > 1 ? `${n} agendamentos recorrentes criados · ${pt.name} ${na.start}` : `Agendamento criado · ${pt.name} ${na.start}${payload.wlId ? ' · saída da lista de espera' : ''}`);
+      flash(n > 1 ? `${n} agendamentos recorrentes criados · ${pt.name} ${na.start}` : `Agendamento criado · ${pt.name} ${na.start}${payload.wlId ? ' · saída da lista de espera' : ''}`, n > 1 ? {} : teleToast(na));
     });
   }
 
@@ -306,7 +308,7 @@ function App() {
     setBooking(null); setDraft(null);
     createFromPayload({ patient, procIds: form.procIds, time: form.time, proId: form.proId, date: form.date, equip: form.equip || null, room: form.local, form: { ...form, _checkin: checkin, _linkedFrom: init.linkedFrom }, fitIn: init.fitIn, recur: form.recur }, (na, n) => {
       const pt = patientById(na.pt) || { name: na._patientName || 'Paciente' };
-      flash(n > 1 ? `${n} agendamentos recorrentes criados · ${pt.name}` : checkin ? `Agendado e check-in feito · ${pt.name}` : `Agendamento salvo · ${pt.name} ${na.start}`);
+      flash(n > 1 ? `${n} agendamentos recorrentes criados · ${pt.name}` : checkin ? `Agendado e check-in feito · ${pt.name}` : `Agendamento salvo · ${pt.name} ${na.start}`, n > 1 ? {} : teleToast(na));
     });
   }
 

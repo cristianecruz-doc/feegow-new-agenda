@@ -415,6 +415,58 @@ function StatusSelect({ a }) {
   );
 }
 
+// ---- Link da telemedicina ----------------------------------------------------
+// Link da Feegow: fica visível com o botão "Copiar link" para a clínica enviar ao paciente.
+// Médico com telemedicina da Doctoralia: sem link na agenda; o paciente recebe pela notificação da Doctoralia.
+function copyText(text) {
+  const legacy = () => {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta); return ok;
+  };
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(() => true, legacy);
+  return Promise.resolve(legacy());
+}
+const TELE_DOCTORALIA_TXT = 'Teleconsulta pela Doctoralia. O paciente recebe o link pelas notificações da Doctoralia.';
+// aviso para agendamento ainda não salvo (agendamento rápido e drawer em criação)
+function TeleNote({ proId, style }) {
+  return (
+    <div data-tele-note style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: WT.fg2, lineHeight: 1.45, ...style }}>
+      <WIcon name="video" size={13} color={WT.accent} style={{ flex: 'none', marginTop: 2 }} />
+      <span>{teleIntegrated(proId) ? TELE_DOCTORALIA_TXT : 'Teleconsulta. Depois de salvar, você pode copiar o link para enviar ao paciente.'}</span>
+    </div>
+  );
+}
+// bare = sem a linha de título (a drawer já tem o título da seção)
+function TeleLink({ a, bare }) {
+  const info = teleInfo(a);
+  const [copied, setCopied] = React.useState(null); // null | 'ok' | 'erro'
+  if (!info) return null;
+  if (info.integrated) return (
+    <div data-tele-integrated style={{ display: 'flex', alignItems: 'flex-start', gap: 12, fontSize: 14, color: WT.fg2, lineHeight: 1.45 }}>
+      <WIcon name="video" size={15} color={WT.fg2} style={{ flex: 'none', marginTop: 3 }} />
+      <span style={{ flex: 1, minWidth: 0 }}>{TELE_DOCTORALIA_TXT}</span>
+    </div>
+  );
+  const copy = e => { if (e) e.stopPropagation(); copyText(info.url).then(ok => { setCopied(ok ? 'ok' : 'erro'); setTimeout(() => setCopied(null), 2500); }); };
+  return (
+    <div data-tele-link style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {!bare && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 14, color: WT.fg }}>
+          <WIcon name="video" size={15} color={WT.fg2} style={{ flex: 'none' }} />
+          <span style={{ flex: 1, minWidth: 0 }}>Link da telemedicina</span>
+        </div>
+      )}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: bare ? 0 : 27 }}>
+        <span data-tele-url title={info.url} style={{ flex: 1, minWidth: 0, height: 32, lineHeight: '30px', boxSizing: 'border-box', padding: '0 8px', borderRadius: WT.rM, background: WT.inset, border: `1px solid ${WT.border}`, fontSize: 12, color: WT.fg2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', userSelect: 'all' }}>{info.url.replace('https://', '')}</span>
+        <WButton variant="default" leadingIcon={copied === 'ok' ? 'check' : 'copy'} label={copied === 'ok' ? 'Copiado' : 'Copiar link'} onClick={copy} style={{ flex: 'none' }} />
+      </div>
+      {copied === 'erro' && <span data-tele-erro style={{ fontSize: 12, color: WT.danger, paddingLeft: bare ? 0 : 27 }}>Não foi possível copiar. Selecione o link e copie manualmente.</span>}
+    </div>
+  );
+}
+
 // ---- Context card (M6) ------------------------------------------------------
 function ContextCard({ a, onClose, anchorRect, onCheckin, onReschedule, onCancel, onOpen, onRetorno }) {
   const pt = patientById(a.pt) || { name: a.pt };
@@ -503,6 +555,9 @@ function ContextCard({ a, onClose, anchorRect, onCheckin, onReschedule, onCancel
           {a.reason && (a.status === 'remarcado' || a.rescheduledFrom) && <MetaRow icon="calendar-clock" color={STATUS.remarcado.fg}>{a.reason}</MetaRow>}
         </Sec>
 
+        {/* telemedicina: link para copiar (Feegow) ou aviso de envio pela Doctoralia */}
+        {teleInfo(a) && !['cancelado', 'remarcado'].includes(a.status) && <Sec><TeleLink a={a} /></Sec>}
+
         {/* convênio · cobrança */}
         <Sec>
           {window.__ed && window.__ed.conv && <MetaRow icon="shield-check">{a.plano ? a.conv : 'Particular'}</MetaRow>}
@@ -537,4 +592,4 @@ function ContextCard({ a, onClose, anchorRect, onCheckin, onReschedule, onCancel
   );
 }
 
-Object.assign(window, { laneLayout, apptType, apptProcName, StatusSmartTag, ProcTag, AppointmentCard, BlockCard, BlockGroupCard, IntervalCard, FreeSlot, GhostSlot, ContextCard, StatusSelect });
+Object.assign(window, { laneLayout, apptType, apptProcName, StatusSmartTag, ProcTag, AppointmentCard, BlockCard, BlockGroupCard, IntervalCard, FreeSlot, GhostSlot, ContextCard, StatusSelect, TeleLink, TeleNote, copyText });

@@ -83,7 +83,7 @@ const GRADES = [
     { pro: 'p1', days: [d], start: ini,     end: '12:00', slotMin: 30, color: GREEN,     label: 'Consultas',     procs: ['derm', 'retorno', 'tele'], convenios: ['Particular', 'Unimed'], room: 'Consultório 1 · Pardal', doctoralia: true },
     { pro: 'p1', days: [d], start: '13:00', end: fim,     slotMin: 60, color: '#9979cf', label: 'Procedimentos', procs: ['mapa', 'infil', 'usg'], convenios: ['Particular', 'Unimed'], room: 'Consultório 2 · Bem-te-vi' },
   ]),
-  { pro: 'p1', days: [6],             start: '08:30', end: '12:30', slotMin: 30, color: GREEN,      label: 'Consultas',     procs: ['derm', 'retorno'], convenios: ['Particular', 'Unimed'], room: 'Consultório 1 · Pardal', doctoralia: true },
+  { pro: 'p1', days: [6],             start: '08:30', end: '12:30', slotMin: 30, color: GREEN,      label: 'Consultas',     procs: ['derm', 'retorno', 'tele'], convenios: ['Particular', 'Unimed'], room: 'Consultório 1 · Pardal', doctoralia: true },
   // Dr. Bruno — dois turnos verdes
   { pro: 'p2', days: [1, 2, 3, 4, 5], start: '08:00', end: '13:30', slotMin: 60, color: GREEN,      label: '',   room: 'Consultório 2 · Bem-te-vi', procs: ['orto', 'retorno'], convenios: ['Particular', 'SulAmérica'], intervals: [{ start: '12:00', end: '12:30', label: 'Almoço' }] },
   { pro: 'p2', days: [1, 2, 3, 4, 5], start: '14:00', end: '18:00', slotMin: 60, color: GREEN,      label: '',   room: 'Consultório 2 · Bem-te-vi', procs: ['orto', 'retorno', 'infil'], convenios: ['Particular', 'SulAmérica'] },
@@ -400,7 +400,22 @@ function _genMonthAppts() {
       if (iRem === iCan) iRem = (iRem + 1) % occupied.length;
       const canReason = _CANCEL_REASONS[daySeed % _CANCEL_REASONS.length];
       const remReason = _RESCHED_REASONS[(daySeed >>> 2) % _RESCHED_REASONS.length];
-      occupied.forEach((sl, i) => {
+      // telemedicina: toda agenda que atende teleconsulta tem pelo menos 1 teleconsulta ativa por dia
+      // (exemplo fixo do link de telemedicina: Dr. Felipe = link da Feegow; Dra. Renata e Dra. Camila = Doctoralia)
+      const teleDur = PROCS.tele.dur;
+      const teleLive = (sl, i) => i !== iCan && i !== iRem && !['cancelado', 'faltou'].includes(_statusFor(iso, sl.s, teleDur, sl.seed));
+      let iTele = -1;
+      if (!occupied.some((sl, i) => sl.procId === 'tele' && teleLive(sl, i))) {
+        const cands = occupied.map((sl, i) => i).filter(i => occupied[i].g.procs && occupied[i].g.procs.includes('tele') && teleLive(occupied[i], i));
+        if (cands.length) iTele = cands[(daySeed >>> 6) % cands.length];
+        else {
+          // dia com pouca ocupação: ocupa um horário livre com a teleconsulta
+          const free = slots.filter(sl => !occupied.includes(sl) && sl.g.procs && sl.g.procs.includes('tele') && teleLive(sl, -1));
+          if (free.length) { occupied.push(free[(daySeed >>> 6) % free.length]); iTele = occupied.length - 1; }
+        }
+      }
+      occupied.forEach((sl0, i) => {
+        const sl = i === iTele ? { ...sl0, procId: 'tele' } : sl0;
         if (i === iCan) out.push(_apptFromSlot(pro.id, iso, sl, 'cancelado', { reason: canReason }));
         else if (i === iRem) out.push(_apptFromSlot(pro.id, iso, sl, 'remarcado', { reason: remReason }));
         else out.push(_apptFromSlot(pro.id, iso, sl));
@@ -482,6 +497,20 @@ function equipBusyText(a) {
 
 // ---- Multi-procedure helpers ------------------------------------------------
 const apptProcIds = a => (a.procs && a.procs.length ? a.procs : [a.proc]);
+
+// ---- Telemedicina: link da consulta ------------------------------------------
+// Regra do legado (DivAgendamento): médico com telemedicina da Doctoralia → o link vai ao paciente só pela
+// notificação da Doctoralia. Nos demais casos o link é da Feegow e a clínica pode copiar e enviar.
+const isTeleProc = id => (PROCS[id] || {}).type === 'telemedicina';
+const teleIntegrated = proId => !!(PROS.find(p => p.id === proId) || {}).doctoralia;
+// link de exemplo (no produto ele vem de /telemedicina/gerar-link)
+const teleLinkUrl = a => `https://telemedicina.feegow.com/consulta/${_nseed('tele' + a.id + a.pt).toString(36)}${_nseed(a.pt + 'tele' + a.id).toString(36)}`;
+// null = agendamento sem teleconsulta; integrated = sem link na agenda; url = link da Feegow para copiar
+function teleInfo(a) {
+  if (!a || !apptProcIds(a).some(isTeleProc)) return null;
+  const integrated = teleIntegrated(a.pro);
+  return { integrated, url: integrated ? null : teleLinkUrl(a) };
+}
 const apptProcList = a => apptProcIds(a).map(id => PROCS[id]).filter(Boolean);
 const apptDurSum = a => apptProcIds(a).reduce((s, id) => s + ((PROCS[id] || {}).dur || 0), 0);
 const apptPriceSum = a => procsPrice(apptProcIds(a), a.plano ? null : a.tabela, a.pro);
@@ -687,7 +716,7 @@ Object.assign(window, {
   apptAuditLog,
   TODAY, WEEK_START, PROS, specsOf, specLabel, proHasSpec, EQUIP, ROOMS, effectiveRoom, roomShort, GRADES, gradesFor, gradeAt, gradeSlotAt, gradeRoomAt, proRoomsOn, gradeAccepts, dayAcceptsCond, PROCS, PROC_LIST, TABELAS, tabelaById, tabelaName, tabelasFor, tabelaValid, procPrice, procsPrice, CONVENIOS, UNITS, CHANNELS, equipBusy, equipBusyText,
   PATIENTS, patientById, cpfOf, ALL_APPTS, SEED_BLOCKS, blockOnDate, blockCoversPro, recurLabel, blockEditable, DOW_ABBR, PATIENT_FIELDS, CLINIC_CONFIGS, PRIORITIES,
-  apptProcIds, apptProcList, apptDurSum, apptPriceSum, apptProcLabel,
+  apptProcIds, apptProcList, apptDurSum, apptPriceSum, apptProcLabel, isTeleProc, teleIntegrated, teleInfo,
   NOTIF_CHANNELS, NOTIF_STATUS, apptNotifications, notifSummary, fmtNotifWhen,
 });
 

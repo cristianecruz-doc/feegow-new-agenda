@@ -313,6 +313,7 @@ function QuickCreatePopover({ ctx, anchorRect, onClose, onMore, onSave, onDraft 
         )}
         <ProcMultiSelect label="Procedimentos" required value={procIds} onChange={setProcIds} error={err.proc} tabela={tab} proId={proId} prices={pay === 'particular'}
           hint={grade && grade.procs ? 'limitado pela grade' : null} options={allowedProcs} />
+        {procIds.some(isTeleProc) && <TeleNote proId={proId} />}
         {qSelRet && <span style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 12, color: WT.fg2 }}><WIcon name="rotate-ccw" size={13} color={WT.accent} style={{ marginTop: 1 }} />Retorno precisa da consulta de origem. Continuar abre o formulário completo.</span>}
         {edEquip && (ctx.fromEquip
           ? <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -588,6 +589,9 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
   }
 
   const errCount = Object.keys(errors).length;
+  // telemedicina: agendamento já salvo mostra o link (ou o aviso da Doctoralia); em criação, só o aviso abaixo dos procedimentos
+  const teleSel = form.procIds.some(isTeleProc);
+  const teleAppt = teleSel && init.appt && !['cancelado', 'remarcado'].includes(init.appt.status) ? { ...init.appt, pro: form.proId, proc: form.procIds[0], procs: form.procIds } : null;
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
@@ -606,6 +610,7 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
           </div>
         )}
         {init.linkedFrom && <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: WT.fg2 }}><WIcon name="link" size={14} color={WT.accent} />Vinculado ao agendamento de {dateUtil.fmtShortDate(init.linkedFrom.date)} às {init.linkedFrom.start}</div>}
+        {teleAppt && <Section icon="video" title="Link da telemedicina"><TeleLink bare a={teleAppt} /></Section>}
         <fieldset disabled={!!init.readOnly} style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16, opacity: init.readOnly ? 0.7 : 1 }}>
         <Section icon="user-round" title="Paciente">
           <IRow icon="user-round" title="Paciente"><div style={{ flex: 1, minWidth: 0 }}><PatientAutocomplete compact locked={!!init.editing} value={form.patient} onSelect={pickPatient} onNew={name => pickPatient({ patientName: name, isNew: true })} error={errors.patient} /></div></IRow>
@@ -632,6 +637,7 @@ function BookingForm({ init, config, perms, onCancel, onSave, onDraft, onPatient
             : <IRow icon="door-open" title="Local / sala"><WSelect value={form.local} onChange={v => upd({ local: v })} options={ROOMS.map(r => r.name)} error={errors.local} placeholder="" style={{ flex: 1, minWidth: 0 }} /></IRow>}
           <IRow icon="stethoscope" title="Procedimentos"><div style={{ flex: 1, minWidth: 0 }}><ProcMultiSelect compact required value={form.procIds} onChange={setProcs} error={errors.procIds} options={PROC_LIST} tabela={tab} proId={form.proId} prices={!form.plano} /></div></IRow>
           {form.procIds.length > 0 && <div style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 26 }}><WIcon name="clock" size={12} color={WT.muted} /><span style={{ fontSize: 12, color: WT.muted }}>Duração total {totalDur} min · cor pelo 1º procedimento</span></div>}
+          {teleSel && !init.appt && <TeleNote proId={form.proId} style={{ paddingLeft: 26 }} />}
           {selRet && <RetornoOrigemField form={form} upd={patch => { upd(patch); setErrors(s => ({ ...s, retorno: undefined })); }} origins={origins} error={errors.retorno} />}
           {!window.__mvp && !init.editing && <IRow icon="repeat" title="Repetição"><RecurrenceSelect bare date={form.date} value={form.recur} onChange={v => upd({ recur: v })} /></IRow>}
           {init.editing && init.appt && init.appt.series && <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: WT.fg2, paddingLeft: 26 }}><WIcon name="repeat" size={14} color={WT.accent} />{rcLabel(init.appt.seriesRule)} · {init.scope === 'all' ? 'editando toda a série' : init.scope === 'following' ? 'editando esta e as seguintes' : 'editando só esta ocorrência'}</div>}
