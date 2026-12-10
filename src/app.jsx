@@ -583,7 +583,7 @@ function App() {
                   {state.view === 'mes' && <MonthView state={state} set={set} appts={filtered} blocks={blocks} />}
                   {state.view === 'equip' && <EquipmentView {...viewProps} />}
                   {state.view === 'sala' && <RoomView {...viewProps} />}
-                  {state.view === 'programacao' && <ProgramacaoView {...viewProps} canBook={!!(perm.book || perm.fitin)} onFreeSlot={(proId, date, time) => {
+                  {state.view === 'programacao' && <ProgramacaoView {...viewProps} canBook={!!(perm.book || perm.fitin)} onOpenAppt={a => openEdit(a)} onFreeSlot={(proId, date, time) => {
                     const pr = rulePast([date], 'criar');
                     if (pr.block) { setRuleBlock({ title: pr.title, text: pr.block }); return; }
                     // Programação não tem grade: o [+ Novo] abre direto a drawer de agendamento

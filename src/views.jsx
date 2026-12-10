@@ -832,7 +832,7 @@ function ProgRow({ a }) {
   const online = _pseed ? false : false;
   const valor = a.plano ? a.conv : (a.price ? brl(a.price) : 'Particular');
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', minWidth: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', minWidth: 0, cursor: 'pointer' }}>
       <span style={{ width: 116, flex: 'none', fontSize: 14, color: WT.fg2, fontVariantNumeric: 'tabular-nums' }}>{a.start}–{fmtMin(toMin(a.start) + (a.dur || 30))}</span>
       <StatusSmartTag a={a} size="s" />
       <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -866,7 +866,7 @@ function progFreeSlots(proId, date, appts, blocks, filters) {
 function ProgFreeRow({ s, onNew, canBook }) {
   const pro = PROS.find(p => p.id === s.pro) || {};
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '4px 0', minWidth: 0 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '4px 0', minWidth: 0, cursor: canBook ? 'pointer' : 'default' }}>
       <span style={{ width: 116, flex: 'none', fontSize: 14, color: WT.fg2, fontVariantNumeric: 'tabular-nums' }}>{s.start}–{fmtMin(toMin(s.start) + s.dur)}</span>
       <WBadge type="success">Livre</WBadge>
       <span style={{ flex: 1, minWidth: 0, fontSize: 14, color: WT.fg2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -902,6 +902,7 @@ function FCSimple({ options, deps }) {
     const c = new FullCalendar.Calendar(host.current, {
       schedulerLicenseKey: FC_LICENSE, locale: 'pt-br', headerToolbar: false, height: '100%', ...o.base, ...hooks(),
       dateClick: info => live.current.dateClick && live.current.dateClick(info),
+      eventClick: info => live.current.eventClick && live.current.eventClick(info),
     });
     cal.current = c; c.render();
     return () => { c.destroy(); cal.current = null; };
@@ -918,7 +919,7 @@ function FCSimple({ options, deps }) {
   return <div ref={host} className="na-fc na-fc-simple" style={{ height: '100%' }} />;
 }
 
-function ProgramacaoView({ state, set, appts, blocks, onFreeSlot, canBook }) {
+function ProgramacaoView({ state, set, appts, blocks, onFreeSlot, onOpenAppt, canBook }) {
   const start = state.date;
   const pros = visiblePros(state.filters);
   const proSet = new Set(pros.map(p => p.id));
@@ -945,6 +946,12 @@ function ProgramacaoView({ state, set, appts, blocks, onFreeSlot, canBook }) {
         <div data-print-only style={{ display: 'none', padding: '12px 0', fontSize: 18, fontWeight: WT.wHead }}>Programação — {fmtLongDate(start)}</div>
         <FCSimple deps={[start, sig]} options={{
           date: start, events,
+          // a linha inteira é clicável: livre = mesmo que [+ Novo]; agendamento = abre na drawer
+          eventClick: info => {
+            const { s, a } = info.event.extendedProps;
+            if (s) { if (canBook && onFreeSlot) onFreeSlot(s.pro, s.date, s.start); }
+            else if (a && onOpenAppt) onOpenAppt(a);
+          },
           base: { initialView: 'naList21', initialDate: start, views: { naList21: { type: 'list', duration: { days: 21 } } }, displayEventTime: false },
           eventContent: arg => arg.event.extendedProps.s
             ? <ProgFreeRow s={arg.event.extendedProps.s} canBook={canBook} onNew={s => onFreeSlot && onFreeSlot(s.pro, s.date, s.start)} />
