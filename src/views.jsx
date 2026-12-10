@@ -845,6 +845,38 @@ function ProgRow({ a }) {
     </div>
   );
 }
+// "Somente horários livres" na Programação: slots da grade sem paciente, cada um com [+ Novo]
+function progFreeSlots(proId, date, appts, blocks, filters) {
+  if (date < TODAY) return [];
+  const col = buildResourceColumn({ kind: 'pro', id: proId }, appts.filter(a => a.status !== 'cancelado'), blocks, date, getGridConf({}));
+  if (!col || !colBookable(col, filters, date)) return [];
+  const R = columnRules(col, 5);
+  const out = [];
+  R.activeGrades.forEach(g => {
+    const step = g.slotMin || 30;
+    for (let m = toMin(g.start); m + step <= toMin(g.end); m += step) {
+      if (date === TODAY && m < NOW_MIN) continue;
+      let busy = false;
+      for (let x = m; x < m + step; x += 5) if (R.occupied(x)) { busy = true; break; }
+      if (!busy) out.push({ id: `free:${proId}:${date}:${m}`, pro: proId, date, start: fmtMin(m), dur: step, grade: g.label });
+    }
+  });
+  return out;
+}
+function ProgFreeRow({ s, onNew, canBook }) {
+  const pro = PROS.find(p => p.id === s.pro) || {};
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '4px 0', minWidth: 0 }}>
+      <span style={{ width: 116, flex: 'none', fontSize: 14, color: WT.fg2, fontVariantNumeric: 'tabular-nums' }}>{s.start}–{fmtMin(toMin(s.start) + s.dur)}</span>
+      <WBadge type="success">Livre</WBadge>
+      <span style={{ flex: 1, minWidth: 0, fontSize: 14, color: WT.fg2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        <strong style={{ fontWeight: WT.wEmph, color: WT.fg }}>{pro.short || pro.name || '—'}</strong>{s.grade ? ` · ${s.grade}` : ''}
+      </span>
+      {canBook && <WButton size="s" variant="secondary" leadingIcon="plus" label="Novo" onClick={e => { e.stopPropagation(); onNew(s); }} />}
+    </div>
+  );
+}
+
 // Not in production: the production embed installs only timegrid + resource-timegrid.
 // These two views run on FullCalendar's free plugins (list, dayGrid) — Cris, 2026-11-13.
 function NotInProdBadge() {
@@ -886,20 +918,25 @@ function FCSimple({ options, deps }) {
   return <div ref={host} className="na-fc na-fc-simple" style={{ height: '100%' }} />;
 }
 
-function ProgramacaoView({ state, set, appts }) {
+function ProgramacaoView({ state, set, appts, blocks, onFreeSlot, canBook }) {
   const start = state.date;
-  const proSet = new Set(visiblePros(state.filters).map(p => p.id));
+  const pros = visiblePros(state.filters);
+  const proSet = new Set(pros.map(p => p.id));
   const days = Array.from({ length: 21 }, (_, i) => dateUtil.addDays(start, i));
   const daySet = new Set(days);
+  const free = !!state.freeOnly;
   const items = (appts || []).filter(a => daySet.has(a.date) && a.status !== 'cancelado' && !a.deleted && proSet.has(a.pro));
-  const events = items.map(a => ({ id: a.id, start: `${a.date}T${a.start}:00`, end: fcDT(a.date, toMin(a.start) + (a.dur || 30)), extendedProps: { a } }));
-  const sig = items.map(a => a.id + a.status + a.start + a.date).join('|');
+  const slots = free ? days.flatMap(d => pros.flatMap(p => progFreeSlots(p.id, d, appts || [], blocks || [], state.filters))) : [];
+  const events = free
+    ? slots.map(s => ({ id: s.id, start: `${s.date}T${s.start}:00`, end: fcDT(s.date, toMin(s.start) + s.dur), extendedProps: { s } }))
+    : items.map(a => ({ id: a.id, start: `${a.date}T${a.start}:00`, end: fcDT(a.date, toMin(a.start) + (a.dur || 30)), extendedProps: { a } }));
+  const sig = (free ? 'free|' + slots.map(s => s.id).join('|') : items.map(a => a.id + a.status + a.start + a.date).join('|')) + '|' + canBook;
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: WT.raised }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 24px', borderBottom: `1px solid ${WT.borderSub}`, background: WT.raised, flex: 'none' }}>
         <WIcon name="list" size={20} color={WT.accent} />
-        <span style={{ fontSize: 16, fontWeight: WT.wHead, color: WT.fg }}>Programação</span>
-        <span style={{ fontSize: 14, color: WT.fg2 }}>a partir de {fmtLongDate(start)} · {items.length} agendamentos</span>
+        <span style={{ fontSize: 16, fontWeight: WT.wHead, color: WT.fg, flex: 'none' }}>Programação</span>
+        <span style={{ fontSize: 14, color: WT.fg2, minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{free ? `${slots.length} horários livres` : `${items.length} agendamentos`} · a partir de {fmtLongDate(start)}</span>
         <NotInProdBadge />
         <span style={{ flex: 1 }} />
         <WButton variant="default" leadingIcon="printer" label="Imprimir" onClick={() => window.print()} />
@@ -909,13 +946,17 @@ function ProgramacaoView({ state, set, appts }) {
         <FCSimple deps={[start, sig]} options={{
           date: start, events,
           base: { initialView: 'naList21', initialDate: start, views: { naList21: { type: 'list', duration: { days: 21 } } }, displayEventTime: false },
-          eventContent: arg => <ProgRow a={arg.event.extendedProps.a} />,
+          eventContent: arg => arg.event.extendedProps.s
+            ? <ProgFreeRow s={arg.event.extendedProps.s} canBook={canBook} onNew={s => onFreeSlot && onFreeSlot(s.pro, s.date, s.start)} />
+            : <ProgRow a={arg.event.extendedProps.a} />,
           dayHeaderContent: arg => { const iso = isoDate(arg.date); const dt = arg.date; const isToday = iso === TODAY; return (
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 0' }}>
               <span style={{ width: 32, height: 32, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: WT.wHead, fontVariantNumeric: 'tabular-nums', background: isToday ? WT.calSelBg : 'transparent', color: isToday ? WT.calSelFg : WT.fg }}>{dt.getDate()}</span>
               <span style={{ fontSize: 12, fontWeight: WT.wEmph, color: WT.fg2, textTransform: 'uppercase' }}>{WEEKDAYS[dt.getDay()]} · {MONTHS_SHORT[dt.getMonth()]}</span>
             </div>); },
-          noEventsContent: () => <div style={{ height: 320 }}><EmptyState icon="calendar-days" title="Sem agendamentos no período" hint="Avance a data para ver outros dias." /></div>,
+          noEventsContent: () => <div style={{ height: 320 }}>{free
+            ? <EmptyState icon="calendar-days" title="Sem horários livres no período" hint="Escolha outras agendas na barra lateral ou avance a data." />
+            : <EmptyState icon="calendar-days" title="Sem agendamentos no período" hint="Avance a data para ver outros dias." />}</div>,
         }} />
       </div>
     </div>

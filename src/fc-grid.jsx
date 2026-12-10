@@ -410,4 +410,4 @@ function GradeBand({ g }) {
   );
 }
 
-Object.assign(window, { FCGrid, GradeBand, FC_LICENSE });
+Object.assign(window, { FCGrid, GradeBand, FC_LICENSE, columnRules });
