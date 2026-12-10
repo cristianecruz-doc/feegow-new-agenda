@@ -534,7 +534,10 @@ function App() {
   const agendasInSidebar = app.agendasPlacement === 'sidebar';
   const sidebarAgendaSel = !agendasInSidebar ? null
     : (state.view === 'dia' || state.view === 'semana') ? agendaSelection(state, set)
-    : state.view === 'equip' ? equipSelection(state, set) : null;
+    : state.view === 'equip' ? equipSelection(state, set)
+    // Programação: mesma lista de profissionais (filters.pros), sem equipamentos/salas
+    : state.view === 'programacao' ? (sel => ({ ...sel, selected: sel.selected.filter(r => r.kind === 'pro'), only: ['pro'] }))(agendaSelection(state, set))
+    : null;
 
   return (
     <div style={{ height: '100%', display: 'flex', flexDirection: 'column', background: WT.bg }}>
